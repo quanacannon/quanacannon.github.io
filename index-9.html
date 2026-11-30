@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quana Cannon</title>
+<meta name="description" content="Portfolio of Quana Cannon, multimedia artist working across fine art, design, ceramics, photo, video, audio, dance and writing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #fbfbfa;
+    --ink: #141414;
+    --muted: #6b6b6b;
+    --accent: #2b3bff;
+    --line: #dcdcd8;
+    --lemon: #c3da3a;          /* moleskine lemon green */
+    --pink: #f6b3c2; --sky: #9cc6f2; --blue: #6f9bea; --yellow: #fbd84a; --red: #ef8a7c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #121212; --ink: #f1f1ee; --muted: #9a9a95; --accent: #8c97ff; --line: #333; }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--paper); color: var(--ink);
+    font-family: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px; line-height: 1.6;
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+  /* Highlighted text turns lemon green (on a dark highlight so it stays readable) */
+  ::selection { background: #141414; color: var(--lemon); }
+  ::-moz-selection { background: #141414; color: var(--lemon); }
+
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 1rem; top: 1rem; background: var(--ink); color: var(--paper); padding: .5rem 1rem; z-index: 20; }
+
+  /* Category shapes (home) */
+  .shape { display: block; flex: none; transition: transform .25s; }
+  .pink { color: var(--pink); } .sky { color: var(--sky); } .blue { color: var(--blue); }
+  .yellow { color: var(--yellow); } .red { color: var(--red); } .lemon { color: var(--lemon); }
+
+  header, main, footer { position: relative; z-index: 1; }
+  header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 1.4rem clamp(1.2rem, 4vw, 3rem);
+  }
+  .brand { font-weight: 800; font-stretch: 75%; font-size: 1.25rem; letter-spacing: .01em; }
+  .top-links { display: flex; gap: 1.6rem; font-size: .95rem; }
+  .top-links a:hover, .top-links a[aria-current="page"] { color: var(--accent); }
+  @media (max-width: 640px) { .top-links .hide-sm { display: none; } }
+
+  main { flex: 1; padding: 1rem clamp(1.2rem, 4vw, 3rem) 4rem; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Home */
+  .index { list-style: none; margin-top: 1rem; }
+  .index a {
+    display: flex; align-items: center; gap: .3em;
+    font-weight: 900; font-stretch: 62%;
+    font-size: clamp(3.2rem, 13vw, 10.5rem);
+    line-height: 1; letter-spacing: -.01em; text-transform: uppercase;
+    transition: color .15s;
+  }
+  .index .shape { width: .6em; height: .6em; }
+  .index a:hover, .index a:focus-visible { color: var(--lemon); }
+  .index a:hover .shape, .index a:focus-visible .shape { transform: rotate(18deg) scale(1.12); }
+  .intro { max-width: 34ch; margin-top: 2.5rem; font-size: 1.35rem; line-height: 1.4; }
+
+  /* Section pages */
+  .eyebrow { color: var(--muted); font-size: .95rem; margin-top: .5rem; }
+  h1 {
+    font-weight: 900; font-stretch: 62%; text-transform: uppercase; overflow-wrap: anywhere;
+    font-size: clamp(3rem, 11vw, 8rem); line-height: .95; margin: .2rem 0 1rem;
+  }
+  h2.sub { font-weight: 800; font-size: 1.6rem; margin: 3.2rem 0 .3rem; }
+  .lede { max-width: 56ch; color: var(--muted); margin-bottom: 1.8rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2.2rem 1.6rem; }
+  .grid.wide { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .work { display: block; text-align: left; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; width: 100%; }
+  .thumb {
+    aspect-ratio: 4 / 5; width: 100%; display: block; object-fit: cover;
+    background: var(--tint, #ddd); margin-bottom: .7rem; transition: opacity .2s; position: relative;
+  }
+  .thumb.land { aspect-ratio: 16 / 10; }
+  .thumb.vid { aspect-ratio: 16 / 9; display: grid; place-items: center; }
+  .thumb.vid::after {
+    content: ""; border-left: 24px solid var(--ink); border-top: 15px solid transparent; border-bottom: 15px solid transparent;
+    margin-left: 6px; opacity: .75;
+  }
+  .work:hover .thumb { opacity: .82; }
+  .work h3 { font-size: 1.1rem; font-weight: 700; }
+  .work p { font-size: .95rem; color: var(--muted); }
+
+  /* Dance feature */
+  .feature { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2.5rem; align-items: center; margin-top: 1.5rem; }
+  @media (max-width: 760px) { .feature { grid-template-columns: 1fr; } }
+  .feature h2 { font-size: 2rem; font-weight: 800; line-height: 1.1; margin: .2rem 0 .8rem; }
+  .feature p { max-width: 46ch; }
+  .feature .small { color: var(--muted); font-size: .95rem; }
+
+  /* Audio */
+  .episode { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 1.6rem 0; max-width: 720px; }
+  .episode h3 { font-size: 1.4rem; font-weight: 800; }
+  .episode p { color: var(--muted); margin-bottom: 1rem; }
+  audio { width: 100%; }
+
+  /* Writing dropdowns */
+  .entries { max-width: 820px; margin-top: 1.5rem; }
+  details.entry { border-top: 1px solid var(--line); }
+  details.entry:last-child { border-bottom: 1px solid var(--line); }
+  details.entry summary {
+    display: flex; align-items: center; gap: 1rem; padding: 1rem 0; cursor: pointer; list-style: none;
+  }
+  details.entry summary::-webkit-details-marker { display: none; }
+  details.entry summary::after { content: "+"; margin-left: auto; font-size: 1.6rem; font-weight: 300; transition: transform .2s; }
+  details.entry[open] summary::after { transform: rotate(45deg); }
+  .icon { width: 56px; height: 56px; object-fit: cover; flex: none; background: var(--tint, #ddd); border-radius: 50%; }
+  .entry .t { font-weight: 700; font-size: 1.15rem; display: block; line-height: 1.25; }
+  .entry .m { color: var(--muted); font-size: .92rem; }
+  .entry .body { padding: 0 0 1.4rem 72px; max-width: 64ch; }
+  .entry .body a { color: var(--accent); }
+  @media (max-width: 560px) { .entry .body { padding-left: 0; } }
+
+  /* Detail page */
+  .back { display: inline-block; margin: .6rem 0 1rem; color: var(--muted); }
+  .back:hover { color: var(--accent); }
+  h1.small-h { font-size: clamp(2.4rem, 8vw, 5.5rem); }
+  .detail-img { aspect-ratio: 16 / 10; width: 100%; max-width: 900px; background: var(--tint, #ddd); margin: 1rem 0 1.5rem; display: block; }
+  .detail p { max-width: 60ch; margin-bottom: 1rem; }
+
+  /* About */
+  .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 3rem; align-items: start; }
+  @media (max-width: 760px) { .about { grid-template-columns: 1fr; } }
+  .portrait { aspect-ratio: 3 / 4; width: 100%; object-fit: cover; background: #cfd3da; display: block; }
+  .about p { max-width: 58ch; margin-bottom: 1.1rem; }
+  .about h2 { font-size: 1.1rem; font-weight: 800; margin: 2rem 0 .5rem; }
+  .about ul { list-style: none; }
+  .about li { padding: .35rem 0; border-top: 1px solid var(--line); }
+  .btn { display: inline-block; margin-top: 1.2rem; padding: .7rem 1.4rem; border: 2px solid var(--ink); font-weight: 700; }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  /* Photo set dialog */
+  dialog { background: var(--paper); color: var(--ink); border: 0; width: min(1000px, 92vw); max-height: 90vh; padding: 1.5rem; margin: auto; overflow: auto; }
+  dialog::backdrop { background: rgba(0, 0, 0, .55); }
+  dialog .bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  dialog h2 { font-size: 1.6rem; font-weight: 800; }
+  dialog .close { border: 2px solid var(--ink); background: none; color: inherit; font: inherit; font-weight: 700; padding: .4rem 1rem; cursor: pointer; }
+  dialog .close:hover { background: var(--ink); color: var(--paper); }
+  dialog .grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+  dialog .thumb { margin-bottom: 0; }
+
+  footer {
+    display: flex; flex-wrap: wrap; gap: 1.4rem; justify-content: space-between;
+    padding: 1.6rem clamp(1.2rem, 4vw, 3rem); border-top: 1px solid var(--line);
+    font-size: .95rem; color: var(--muted);
+  }
+  footer a:hover { color: var(--accent); }
+  .social { display: flex; gap: 1.2rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header>
+  <a class="brand" href="#home">Quana Cannon</a>
+  <nav class="top-links" aria-label="Main">
+    <a class="hide-sm" href="#home">Work</a>
+    <a href="#about">About</a>
+    <a href="mailto:you@example.com">Contact</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <!-- HOME -->
+  <section class="view" id="home" aria-label="Home">
+    <ul class="index">
+      <li><a href="#fine-art">
+        <svg class="shape lemon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0C13 7 17 11 24 12C17 13 13 17 12 24C11 17 7 13 0 12C7 11 11 7 12 0Z"/></svg>Fine art</a></li>
+      <li><a href="#design">
+        <svg class="shape pink" viewBox="0 0 50 50" aria-hidden="true"><path fill="currentColor" d="M25 3C38 0 48 10 47 24C46 38 34 48 22 46C9 44 1 33 4 20C7 9 16 4 25 3Z"/></svg>Design</a></li>
+      <li><a href="#ceramics">
+        <svg class="shape yellow" viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M2 16H46C46 32 36 44 24 44C12 44 2 32 2 16Z"/></svg>Ceramics</a></li>
+      <li><a href="#media">
+        <svg class="shape sky" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="8"/><circle cx="24" cy="24" r="6" fill="currentColor"/></svg>Media</a></li>
+      <li><a href="#dance">
+        <svg class="shape red" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 8C34 8 34 24 24 24C14 24 14 40 38 40" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg>Dance</a></li>
+      <li><a href="#writing">
+        <svg class="shape blue" viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><circle cx="24" cy="12" r="10"/><circle cx="36" cy="24" r="10"/><circle cx="24" cy="36" r="10"/><circle cx="12" cy="24" r="10"/></g></svg>Writing</a></li>
+    </ul>
+    <p class="intro">Quana Cannon is a multimedia artist working across painting, design, clay, film, sound, and movement.</p>
+  </section>
+
+  <!-- FINE ART -->
+  <section class="view" id="fine-art" aria-label="Fine art">
+    <p class="eyebrow">Fine art</p>
+    <h1>Choose a medium</h1>
+    <p class="lede">Open a medium to see selected works. Replace these placeholders with your own.</p>
+    <div class="grid" id="grid-fine-art"></div>
+  </section>
+
+  <!-- DESIGN -->
+  <section class="view" id="design" aria-label="Design">
+    <p class="eyebrow">Design</p>
+    <h1>Design projects</h1>
+    <p class="lede">Graphic, product, and web work. Open a project for the full story.</p>
+    <div class="grid" id="grid-design"></div>
+  </section>
+
+  <!-- CERAMICS -->
+  <section class="view" id="ceramics" aria-label="Ceramics">
+    <p class="eyebrow">Ceramic studio</p>
+    <h1>Pottery projects</h1>
+    <p class="lede">Thrown and hand-built vessels and sculpture.</p>
+    <div class="grid" id="grid-ceramics"></div>
+  </section>
+
+  <!-- PHOTO / VIDEO / AUDIO -->
+  <section class="view" id="media" aria-label="Photo, video and audio">
+    <p class="eyebrow">Lens media, moving image and sound</p>
+    <h1>Photo/Video/Audio</h1>
+
+    <h2 class="sub">Photography</h2>
+    <p class="lede">Click a cover to open the full set.</p>
+    <div class="grid" id="grid-photo"></div>
+
+    <h2 class="sub">Moving image</h2>
+    <p class="lede">Video installations and performance films. To play a real video, replace a tile with a YouTube or Vimeo embed.</p>
+    <div class="grid wide" id="grid-video"></div>
+
+    <h2 class="sub">Audio</h2>
+    <div class="episode">
+      <h3>Episode title</h3>
+      <p>Featuring Quana Cannon and a guest, on a topic.</p>
+      <!-- Add your file: <audio controls preload="none" src="audio/episode-04.mp3"></audio> -->
+      <audio controls preload="none"></audio>
+    </div>
+  </section>
+
+  <!-- DANCE -->
+  <section class="view" id="dance" aria-label="Dance">
+    <p class="eyebrow">Movement</p>
+    <h1>Dance</h1>
+    <div class="feature">
+      <span class="thumb land" style="--tint: var(--blue); margin: 0;" role="img" aria-label="Placeholder image for featured performance"></span>
+      <div>
+        <p class="small">Featured performance</p>
+        <h2>Performance title</h2>
+        <p>Describe the piece in one or two sentences: where it was performed, how long it ran, and what it explores.</p>
+      </div>
+    </div>
+    <h2 class="sub">Dance films and rehearsal footage</h2>
+    <p class="lede">Replace each tile with a video embed.</p>
+    <div class="grid wide" id="grid-dance"></div>
+  </section>
+
+  <!-- WRITING -->
+  <section class="view" id="writing" aria-label="Writing">
+    <p class="eyebrow">Research and fieldwork</p>
+    <h1>Writing</h1>
+    <div class="entries" id="entries"></div>
+  </section>
+
+  <!-- DETAIL (filled by script) -->
+  <section class="view detail" id="detail" aria-label="Project detail"></section>
+
+  <!-- ABOUT -->
+  <section class="view" id="about" aria-label="About">
+    <h1>About</h1>
+    <div class="about">
+      <img class="portrait" alt="Portrait of Quana Cannon" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='800'><rect width='600' height='800' fill='%23cfd3da'/></svg>">
+      <div>
+        <p>Write two or three sentences here about who you are and what you make. Keep it plain and specific.</p>
+        <p>Add where you are based, where you have worked, and what you are focused on right now.</p>
+        <h2>Selected places</h2>
+        <ul>
+          <li>Lubbock, Texas</li>
+          <li>Wellesley and Boston, Massachusetts</li>
+          <li>Taipei, Taiwan</li>
+        </ul>
+        <a class="btn" href="mailto:you@example.com">Email me</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>© <span id="yr"></span> Quana Cannon</span>
+  <span class="social">
+    <a href="https://www.instagram.com/" rel="noopener">Instagram</a>
+    <a href="https://www.linkedin.com/" rel="noopener">LinkedIn</a>
+  </span>
+</footer>
+
+<dialog id="lightbox" aria-labelledby="lb-title">
+  <div class="bar"><h2 id="lb-title">Series</h2><button class="close" type="button" id="lb-close">Close</button></div>
+  <div class="grid" id="lb-grid"></div>
+</dialog>
+
+<script>
+  var tints = ['var(--pink)', 'var(--sky)', 'var(--yellow)', 'var(--red)', 'var(--lemon)', 'var(--blue)'];
+
+  var DATA = {
+    'fine-art': {
+      label: 'Fine art', page: 'Choose a medium',
+      items: [
+        ['Painting', 'Selected works'], ['Drawing', 'Selected works'],
+        ['Printmaking', 'Selected works'], ['Sculpture', 'Selected works']
+      ]
+    },
+    'design': {
+      label: 'Design', page: 'Design projects',
+      items: [1, 2, 3, 4, 5, 6].map(function (n) { return ['Project ' + n, 'Client or concept, year']; })
+    },
+    'ceramics': {
+      label: 'Ceramics', page: 'Pottery projects',
+      items: [1, 2, 3, 4, 5, 6].map(function (n) { return ['Piece ' + n, 'Clay body, glaze, year']; })
+    }
+  };
+
+  function tile(o) {
+    var el = document.createElement(o.href ? 'a' : 'button');
+    el.className = 'work';
+    if (o.href) el.href = o.href; else el.type = 'button';
+    var cls = 'thumb' + (o.kind ? ' ' + o.kind : '');
+    el.innerHTML = '<span class="' + cls + '" style="--tint:' + o.tint + '" role="img" aria-label="Placeholder image"></span>' +
+      '<h3>' + o.title + '</h3>' + (o.meta ? '<p>' + o.meta + '</p>' : '');
+    return el;
+  }
+
+  // Fine art, design, ceramics: cards that open a detail page
+  Object.keys(DATA).forEach(function (key) {
+    var grid = document.getElementById('grid-' + key);
+    DATA[key].items.forEach(function (it, i) {
+      grid.appendChild(tile({ title: it[0], meta: it[1], tint: tints[i % tints.length], href: '#' + key + '/' + (i + 1) }));
+    });
+  });
+
+  // Photography: covers open a full set in a dialog
+  var dlg = document.getElementById('lightbox');
+  ['Series 1', 'Series 2', 'Series 3', 'Series 4'].forEach(function (name, i) {
+    var t = tile({ title: name, meta: 'Year, location', tint: tints[i % tints.length] });
+    t.addEventListener('click', function () {
+      document.getElementById('lb-title').textContent = name;
+      var g = document.getElementById('lb-grid'); g.innerHTML = '';
+      for (var j = 0; j < 8; j++) g.appendChild(tile({ title: '', tint: tints[(i + j) % tints.length] }));
+      dlg.showModal();
+    });
+    document.getElementById('grid-photo').appendChild(t);
+  });
+  document.getElementById('lb-close').addEventListener('click', function () { dlg.close(); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+
+  // Video and dance film tiles
+  ['Video title one', 'Video title two', 'Video title three'].forEach(function (n, i) {
+    document.getElementById('grid-video').appendChild(tile({ title: n, meta: 'Year, venue', tint: tints[(i + 2) % tints.length], kind: 'vid' }));
+  });
+  ['Dance film one', 'Dance film two', 'Rehearsal footage'].forEach(function (n, i) {
+    document.getElementById('grid-dance').appendChild(tile({ title: n, meta: 'Year, collaborators', tint: tints[(i + 3) % tints.length], kind: 'vid' }));
+  });
+
+  // Writing dropdowns with small replaceable icon images
+  var pieces = [
+    ['Essay or field note title', 'Publication or fieldwork site, year'],
+    ['Artist statement', 'Year'],
+    ['Research summary', 'Institution, year'],
+    ['Process notes', 'Year']
+  ];
+  var box = document.getElementById('entries');
+  pieces.forEach(function (p, i) {
+    var d = document.createElement('details');
+    d.className = 'entry';
+    // Replace the <span class="icon"> with <img class="icon" src="images/icon.jpg" alt=""> to use a real image
+    d.innerHTML = '<summary><span class="icon" style="--tint:' + tints[i % tints.length] + '"></span>' +
+      '<span><span class="t">' + p[0] + '</span><span class="m">' + p[1] + '</span></span></summary>' +
+      '<div class="body"><p>Write a short summary of the piece here, two or three sentences.</p>' +
+      '<p><a href="#writing">Read the full piece</a></p></div>';
+    box.appendChild(d);
+  });
+
+  // Detail page
+  function renderDetail(sec, n) {
+    var d = DATA[sec], it = d.items[n - 1];
+    if (!it) return false;
+    document.getElementById('detail').innerHTML =
+      '<a class="back" href="#' + sec + '">\u2190 Back to ' + d.label.toLowerCase() + '</a>' +
+      '<h1 class="small-h">' + it[0] + '</h1>' +
+      '<span class="detail-img" style="--tint:' + tints[(n - 1) % tints.length] + '" role="img" aria-label="Placeholder image"></span>' +
+      '<p>' + it[1] + '. Add a description here: what you made, the materials or tools, and what you want people to notice.</p>' +
+      '<p>Add more images below by repeating the large image block.</p>';
+    document.title = it[0] + ' | Quana Cannon';
+    return true;
+  }
+
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // Hash router: #section or #section/number
+  function route() {
+    var parts = (location.hash || '#home').slice(1).split('/');
+    var id = parts[0], isDetail = false;
+    if (parts[1] && DATA[id] && renderDetail(id, +parts[1])) { isDetail = true; id = 'detail'; }
+    else {
+      var target = document.getElementById(id);
+      if (!target || !target.classList.contains('view') || id === 'detail') id = 'home';
+      document.title = (id === 'home' ? '' : id.replace('-', ' ').replace(/^./, function (c) { return c.toUpperCase(); }) + ' | ') + 'Quana Cannon';
+    }
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('active', v.id === id); });
+    document.querySelectorAll('.top-links a').forEach(function (l) {
+      if (l.getAttribute('href') === '#' + id) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current');
+    });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  route();
+</script>
+</body>
+</html>
