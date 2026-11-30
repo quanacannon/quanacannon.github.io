@@ -45,11 +45,11 @@
 
   header, main, footer { position: relative; z-index: 1; }
   header {
-    display: flex; justify-content: space-between; align-items: baseline;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .4rem 1.5rem;
     padding: 1.4rem clamp(1.2rem, 4vw, 3rem);
   }
   .brand { font-weight: 800; font-stretch: 75%; font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1; letter-spacing: .01em; }
-  .top-links { display: flex; gap: 1.6rem; font-size: .95rem; }
+  .top-links { display: flex; gap: 1.5rem; font-weight: 800; font-stretch: 75%; font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1; letter-spacing: .01em; }
   .top-links a:hover, .top-links a[aria-current="page"] { color: var(--accent); }
   @media (max-width: 640px) { .top-links .hide-sm { display: none; } }
 
@@ -131,7 +131,7 @@
   .entry .body a { color: var(--accent); }
   @media (max-width: 560px) { .entry .body { padding-left: 0; } }
 
-  /* Detail page */
+  /* Detail page (ceramics) */
   .back { display: inline-block; margin: .6rem 0 1rem; color: var(--muted); }
   .back:hover { color: var(--accent); }
   h1.small-h { font-size: clamp(2.4rem, 8vw, 5.5rem); }
@@ -149,15 +149,16 @@
   .btn { display: inline-block; margin-top: 1.2rem; padding: .7rem 1.4rem; border: 2px solid var(--ink); font-weight: 700; }
   .btn:hover { background: var(--ink); color: var(--paper); }
 
-  /* Photo set dialog */
-  dialog { background: var(--paper); color: var(--ink); border: 0; width: min(1000px, 92vw); max-height: 90vh; padding: 1.5rem; margin: auto; overflow: auto; }
+  /* Gallery popup (photo series, fine art, design) */
+  dialog { background: var(--paper); color: var(--ink); border: 0; width: min(1240px, 95vw); max-height: 92vh; padding: clamp(1rem, 2.5vw, 2rem); margin: auto; overflow: auto; }
   dialog::backdrop { background: rgba(0, 0, 0, .55); }
-  dialog .bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
-  dialog h2 { font-size: 1.6rem; font-weight: 800; }
+  dialog .bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: .6rem; }
+  dialog h2 { font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 800; line-height: 1.1; }
+  dialog .lb-meta { color: var(--muted); max-width: 70ch; margin-bottom: 1.4rem; }
   dialog .close { border: 2px solid var(--ink); background: none; color: inherit; font: inherit; font-weight: 700; padding: .4rem 1rem; cursor: pointer; }
   dialog .close:hover { background: var(--ink); color: var(--paper); }
-  dialog .grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
-  dialog .thumb { margin-bottom: 0; }
+  dialog .grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+  dialog .thumb { margin-bottom: 0; aspect-ratio: 4 / 5; }
 
   footer {
     display: flex; flex-wrap: wrap; gap: 1.4rem; justify-content: space-between;
@@ -303,6 +304,7 @@
 
 <dialog id="lightbox" aria-labelledby="lb-title">
   <div class="bar"><h2 id="lb-title">Series</h2><button class="close" type="button" id="lb-close">Close</button></div>
+  <p class="lb-meta" id="lb-meta"></p>
   <div class="grid" id="lb-grid"></div>
 </dialog>
 
@@ -323,12 +325,12 @@
 
      What each field means
         cover   = the thumbnail on the section page
-        images  = the large pictures on that project's page (or the photo
-                  set that opens when you click a photo series). Add more
-                  by adding another '' (or a path), remove extras to show
-                  fewer.
+        images  = the large pictures in that project's gallery popup (or
+                  the photo set that opens when you click a photo series).
+                  Add more by adding another '' (or a path), remove extras
+                  to show fewer.
         thumb   = video thumbnail          icon = small circle in Writing
-        text    = optional description on a project page
+        text    = optional description shown under the title in the popup
      Tip: if a path is wrong or the file is missing, the placeholder
      appears, so a placeholder where you expected a photo means check the
      file name and folder.
@@ -457,10 +459,10 @@
     return el;
   }
 
-  var DETAIL_KEYS = ['fine-art', 'design', 'ceramics'];
-  var LABELS = { 'fine-art': 'Fine art', 'design': 'Design', 'ceramics': 'Ceramics' };
+  var DETAIL_KEYS = ['ceramics'];
+  var LABELS = { 'ceramics': 'Ceramics' };
 
-  // Fine art, design, ceramics: cards that open a detail page
+  // Ceramics: cards that still open a detail page
   DETAIL_KEYS.forEach(function (key) {
     var grid = document.getElementById('grid-' + key);
     SITE[key].forEach(function (it, i) {
@@ -468,19 +470,25 @@
     });
   });
 
-  // Photography: covers open a full set in a dialog
+  // Fine art, design, photography: tiles open a gallery popup
   var dlg = document.getElementById('lightbox');
-  SITE.photo.forEach(function (series, i) {
-    var t = tile({ title: series.title, meta: series.meta, path: series.cover, tint: tints[i % tints.length] });
-    t.addEventListener('click', function () {
-      document.getElementById('lb-title').textContent = series.title;
-      var g = document.getElementById('lb-grid'); g.innerHTML = '';
-      series.images.forEach(function (p, j) {
-        g.appendChild(tile({ title: '', path: p, tint: tints[(i + j) % tints.length] }));
-      });
-      dlg.showModal();
+  function openSet(it, i) {
+    document.getElementById('lb-title').textContent = it.title;
+    document.getElementById('lb-meta').textContent = [it.meta, it.text].filter(Boolean).join(' \u00b7 ');
+    var g = document.getElementById('lb-grid'); g.innerHTML = '';
+    (it.images || []).forEach(function (p, j) {
+      g.appendChild(tile({ title: '', path: p, tint: tints[(i + j) % tints.length] }));
     });
-    document.getElementById('grid-photo').appendChild(t);
+    dlg.showModal();
+    dlg.scrollTop = 0;
+  }
+  ['fine-art', 'design', 'photo'].forEach(function (key) {
+    var grid = document.getElementById('grid-' + key);
+    SITE[key].forEach(function (it, i) {
+      var t = tile({ title: it.title, meta: it.meta, path: it.cover, tint: tints[i % tints.length] });
+      t.addEventListener('click', function () { openSet(it, i); });
+      grid.appendChild(t);
+    });
   });
   document.getElementById('lb-close').addEventListener('click', function () { dlg.close(); });
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
@@ -511,12 +519,11 @@
     d.className = 'entry';
     d.innerHTML = '<summary><img class="icon" ' + imgAttrs(p.icon, 112, 112, tints[i % tints.length], '') + ' alt="' + (p.icon ? '' : 'Placeholder icon for ' + esc(p.title)) + '">' +
       '<span><span class="t">' + esc(p.title) + '</span><span class="m">' + esc(p.meta) + '</span></span></summary>' +
-      '<div class="body"><p>Write a short summary of the piece here, two or three sentences.</p>' +
-      '<p><a href="#writing">Read the full piece</a></p></div>';
+      '<div class="body"><p>Paste the full piece here.</p></div>';
     box.appendChild(d);
   });
 
-  // Detail page
+  // Detail page (ceramics)
   function renderDetail(sec, n) {
     var list = SITE[sec];
     var it = list && list[n - 1];
