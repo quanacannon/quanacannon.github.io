@@ -222,6 +222,10 @@
   dialog .grid.rows > * { width: auto; flex: 1 1 260px; margin: 0; }
   dialog .grid.rows::after { content: ""; flex: 999 1 0; }
   dialog .grid.rows .thumb { width: 100%; height: auto; }
+  /* layout: 'line' (inside sections) – everything on a single line, shrunk to fit */
+  dialog .grid.line { flex-wrap: nowrap; gap: .6rem; }
+  dialog .grid.line > * { min-width: 0; flex-basis: 0; }
+  dialog .grid.line::after { display: none; }
   /* sizes: {...} – each image shown at its own height (relative real-life size) */
   dialog .grid.scaled { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.6rem; columns: auto; --u: 1px; }
   dialog .grid.scaled > * { width: auto; max-width: 100%; margin: 0; }
@@ -572,9 +576,13 @@
       // 11
       { title: 'Early Works', meta: 'Medium, 2019–2023',
         cover: FA + '11 early works/early-works-01.jpg',
-        images: L(FA + '11 early works', ['early-works-01.jpg', 'early-works-02.jpg', 'early-works-03.jpg'])
-          .concat(L(FA + '11 early works/process', ['process-01.jpg', 'process-02.jpg', 'process-03.jpg', 'process-04.jpg', 'process-05.jpg', 'process-06.jpg'])),
-        text: '' },
+        text: '',
+        sections: [
+          { title: '', text: '', images: L(FA + '11 early works', ['early-works-01.jpg', 'early-works-02.jpg', 'early-works-03.jpg']) },
+          // layout: 'line' keeps every image on one horizontal line, shrinking them to fit
+          { title: 'Process', text: '', layout: 'line',
+            images: L(FA + '11 early works/process', ['process-01.jpg', 'process-02.jpg', 'process-03.jpg', 'process-04.jpg', 'process-05.jpg', 'process-06.jpg']) }
+        ] },
 
       // 12  (.mp4 files play as videos in the gallery)
       { title: 'Studies', meta: 'Medium, year',
@@ -603,7 +611,7 @@
 
       // 4
       { title: 'Stages & Scenes', meta: 'Scenic design · THST: Scenic Design as a Collaborative Art, Fall 2025',
-        cover: DP + '4 stages & scenes/1/stages-scenes-1-01.jpg',
+        cover: DP + '4 stages & scenes/1/stages-scenes-1-02.jpg',   // the colorful 3D model
         images: L(DP + '4 stages & scenes/1', ['stages-scenes-1-01.jpg', 'stages-scenes-1-02.jpg', 'stages-scenes-1-03.jpg'])
           .concat(L(DP + '4 stages & scenes/3', ['stages-scenes-3-01.jpg', 'stages-scenes-3-02.jpg', 'stages-scenes-3-03.jpg'])),
         text: 'Instructed by Janie Howland. My first class in the Theatre Department!\nGained expertise in: the comprehensive scenic design process, from ideation to delivery; drafting floor plans; creating miniature iterative prototypes; lighting design; script interpretation; creative collaborative problem-solving; and the implicit connotations of color, shape, and sensory elements.' },
@@ -671,8 +679,8 @@
       // 10
       { title: 'Unfired Vessel 2', meta: 'Unfired stoneware, year', cover: PT + '10 unfired vessel 2/unfired-vessel-2-01.jpg',
         images: L(PT + '10 unfired vessel 2', ['unfired-vessel-2-01.jpg']), text: '' },
-      { title: 'Many Other Unphotographed Works...', meta: 'Clay body, glaze, year', cover: PT + 'many other unphotographed works.../many-other-unphotographed-works-01.jpg',
-        images: L(PT + 'many other unphotographed works...', ['many-other-unphotographed-works-01.jpg']), text: '' }
+      { title: 'Many Other Unphotographed Works...', meta: 'Clay body, glaze, year', cover: PT + 'others/many-other-unphotographed-works-01.jpg',
+        images: L(PT + 'others', ['many-other-unphotographed-works-01.jpg']), text: '' }
     ],
 
     /* ---------- PHOTOGRAPHY (click a cover to open its set) ---------- */
@@ -800,33 +808,48 @@
   // Covers of projects with several images flip through them like a slideshow
   var FLIP_MS = 2200;   // time each image stays on a cover, in milliseconds
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function flipCover(t, it, n) {
+  var HOVER_MS = 1100;  // flip speed while the mouse is over a cover (hover-only sections)
+  var canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;   // false on phones/tablets
+  // onHover: true -> on computers the cover only flips while the mouse is over it (it always flips on phones)
+  function flipCover(t, it, n, onHover) {
     var list = [it.cover].concat(it.images || []).filter(function (p, k, a) {
       return p && !/\/$/.test(p) && !isVideo(p) && a.indexOf(p) === k;
     });
     var img = t.querySelector('img.thumb');
     if (reduceMotion || !img || list.length < 2) return;
     var k = 0;
-    setTimeout(function () {
-      setInterval(function () {
-        var next = list[(k + 1) % list.length], pre = new Image();
-        pre.onload = function () { k = (k + 1) % list.length; img.src = next; };
-        pre.src = next;   // swap only once the next image has loaded
-      }, FLIP_MS);
-    }, (n % 6) * 350);  // stagger so the tiles don't all change at once
+    function step() {
+      var next = list[(k + 1) % list.length], pre = new Image();
+      pre.onload = function () { k = (k + 1) % list.length; img.src = next; };
+      pre.src = next;   // swap only once the next image has loaded
+    }
+    if (onHover && canHover) {
+      var timer = null;
+      t.addEventListener('mouseenter', function () {
+        if (timer) return;
+        step();                                   // first change right away
+        timer = setInterval(step, HOVER_MS);
+      });
+      t.addEventListener('mouseleave', function () {
+        clearInterval(timer); timer = null;
+        k = 0; img.src = list[0];                 // back to the cover
+      });
+      return;
+    }
+    setTimeout(function () { setInterval(step, FLIP_MS); }, (n % 6) * 350);  // stagger so the tiles don't all change at once
   }
 
   // Fine art, design, ceramics, photography: tiles open a gallery popup
   var dlg = document.getElementById('lightbox');
   function addTiles(box, list, i, it) {
-    var rows = box.classList.contains('rows');
+    var rows = box.classList.contains('rows'), line = box.classList.contains('line');
     list.forEach(function (p, j) {
       var t = tile({ title: '', path: p, tint: tints[(i + j) % tints.length] });
       var img = t.querySelector('img');
       var name = p.split('/').pop();
       if (it.sizes && it.sizes[name]) t.style.setProperty('--h', it.sizes[name]);
       if (rows && img) {   // give each image room in proportion to its shape, so a row shares one height
-        var fit = function () { var r = (img.naturalWidth / img.naturalHeight) || 1; t.style.flex = r + ' 1 ' + Math.round(r * 260) + 'px'; };
+        var fit = function () { var r = (img.naturalWidth / img.naturalHeight) || 1; t.style.flex = r + ' 1 ' + (line ? '0px' : Math.round(r * 260) + 'px'); };
         if (img.complete && img.naturalWidth) fit(); else img.addEventListener('load', fit);
       }
       box.appendChild(t);
@@ -856,7 +879,7 @@
         if (s.title) { var h = document.createElement('h3'); h.textContent = s.title; sec.appendChild(h); }
         if (s.text) { var tx = document.createElement('p'); tx.textContent = s.text; sec.appendChild(tx); }
         var sub = document.createElement('div');
-        sub.className = 'grid rows';
+        sub.className = 'grid rows' + (s.layout === 'line' ? ' line' : '');
         sec.appendChild(sub);
         g.appendChild(sec);
         addTiles(sub, s.images || [], i + k, it);
@@ -874,7 +897,7 @@
       var t = tile({ title: it.title, meta: it.meta, path: it.cover, tint: tints[i % tints.length] });
       t.addEventListener('click', function () { openSet(it, i); });
       grid.appendChild(t);
-      flipCover(t, it, i);
+      flipCover(t, it, i, key === 'fine-art' || key === 'design');   // ceramics and photography keep flipping on their own
     });
   });
   document.getElementById('lb-close').addEventListener('click', function () { dlg.close(); });
