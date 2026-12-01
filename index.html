@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quana Cannon</title>
+<meta name="description" content="Portfolio of Quana Cannon, interdisciplinary artist working across painting, drawing, ceramics, design, photo, video, audio, dance and writing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #fbfbfa;
+    --ink: #141414;
+    --muted: #6b6b6b;
+    --accent: #2b3bff;
+    --line: #dcdcd8;
+    --lemon: #c3da3a;          /* moleskine lemon green */
+    --pink: #f6b3c2; --sky: #9cc6f2; --blue: #6f9bea; --yellow: #fbd84a; --red: #ef8a7c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #121212; --ink: #f1f1ee; --muted: #9a9a95; --accent: #8c97ff; --line: #333; }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--paper); color: var(--ink);
+    font-family: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px; line-height: 1.6;
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+  /* Highlighted text turns lemon green (on a dark highlight so it stays readable) */
+  ::selection { background: #141414; color: var(--lemon); }
+  ::-moz-selection { background: #141414; color: var(--lemon); }
+
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 1rem; top: 1rem; background: var(--ink); color: var(--paper); padding: .5rem 1rem; z-index: 20; }
+
+  /* Category shapes (home) */
+  .shape { display: block; flex: none; transition: transform .25s; }
+  .pink { color: var(--pink); } .sky { color: var(--sky); } .blue { color: var(--blue); }
+  .yellow { color: var(--yellow); } .red { color: var(--red); } .lemon { color: var(--lemon); }
+
+  header, main, footer { position: relative; z-index: 1; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .4rem 1.5rem;
+    padding: 1.4rem clamp(1.2rem, 4vw, 3rem);
+  }
+  .brand { font-weight: 800; font-stretch: 75%; font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1; letter-spacing: .01em; }
+  .top-links { display: flex; gap: 1.5rem; font-weight: 800; font-stretch: 75%; font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1; letter-spacing: .01em; }
+  .top-links a:hover, .top-links a[aria-current="page"] { color: var(--accent); }
+  @media (max-width: 640px) { .top-links .hide-sm { display: none; } }
+
+  main { flex: 1; padding: 1rem clamp(1.2rem, 4vw, 3rem) 4rem; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Home */
+  .index { list-style: none; margin-top: 1rem; }
+  .index a {
+    display: flex; align-items: center; gap: .3em;
+    font-weight: 900; font-stretch: 62%;
+    font-size: clamp(3.2rem, 13vw, 10.5rem);
+    line-height: 1; letter-spacing: -.01em; text-transform: uppercase;
+    transition: color .15s;
+  }
+  .index .shape { width: .6em; height: .6em; }
+  .index a:hover, .index a:focus-visible { color: var(--lemon); }
+  .index a:hover .shape, .index a:focus-visible .shape { transform: rotate(18deg) scale(1.12); }
+  .intro { max-width: 34ch; margin-top: 2.5rem; font-size: 1.35rem; line-height: 1.4; }
+
+  /* Section pages */
+  .eyebrow { color: var(--muted); font-size: .95rem; margin-top: .5rem; }
+  h1 {
+    font-weight: 900; font-stretch: 62%; text-transform: uppercase; overflow-wrap: anywhere;
+    font-size: clamp(3rem, 11vw, 8rem); line-height: .95; margin: .2rem 0 1rem;
+  }
+  h2.sub { font-weight: 800; font-size: 1.6rem; margin: 3.2rem 0 .3rem; }
+  .lede { max-width: 56ch; color: var(--muted); margin-bottom: 1.8rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2.2rem 1.6rem; }
+  .grid.wide { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .work { display: block; text-align: left; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; width: 100%; }
+  div.work { cursor: default; }
+
+  /* Image placeholders: every .thumb is a real <img>, so swap its src for your own file */
+  .thumb {
+    aspect-ratio: 4 / 5; width: 100%; display: block; object-fit: cover;
+    background: #ddd; margin-bottom: .7rem; transition: opacity .2s; position: relative;
+  }
+  .thumb.land { aspect-ratio: 16 / 10; }
+  .thumb.vid { aspect-ratio: 16 / 9; overflow: hidden; }
+  .thumb.vid img, .thumb.vid iframe { width: 100%; height: 100%; object-fit: cover; display: block; border: 0; }
+  .thumb.vid::after {
+    content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-35%, -50%);
+    border-left: 24px solid var(--ink); border-top: 15px solid transparent; border-bottom: 15px solid transparent;
+    opacity: .75; pointer-events: none;
+  }
+  .thumb.vid.embed::after { display: none; }
+  .work:hover .thumb { opacity: .82; }
+  div.work:hover .thumb { opacity: 1; }
+  .work h3 { font-size: 1.1rem; font-weight: 700; }
+  .work p { font-size: .95rem; color: var(--muted); }
+
+  /* Dance feature */
+  .feature { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2.5rem; align-items: center; margin-top: 1.5rem; }
+  @media (max-width: 760px) { .feature { grid-template-columns: 1fr; } }
+  .feature h2 { font-size: 2rem; font-weight: 800; line-height: 1.1; margin: .2rem 0 .8rem; }
+  .feature p { max-width: 46ch; }
+  .feature .small { color: var(--muted); font-size: .95rem; }
+  .feature .thumb { margin: 0; }
+
+  /* Audio (full width) */
+  .episode { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 1.6rem 0; width: 100%; }
+  .episode h3 { font-size: 1.4rem; font-weight: 800; }
+  .episode p { color: var(--muted); margin-bottom: 1rem; max-width: none; }
+  audio { width: 100%; }
+
+  /* Writing dropdowns (full width) */
+  .entries { width: 100%; margin-top: 1.5rem; }
+  details.entry { border-top: 1px solid var(--line); }
+  details.entry:last-child { border-bottom: 1px solid var(--line); }
+  details.entry summary {
+    display: flex; align-items: center; gap: 1rem; padding: 1rem 0; cursor: pointer; list-style: none;
+  }
+  details.entry summary::-webkit-details-marker { display: none; }
+  details.entry summary::after { content: "+"; margin-left: auto; font-size: 1.6rem; font-weight: 300; transition: transform .2s; }
+  details.entry[open] summary::after { transform: rotate(45deg); }
+  .icon { width: 56px; height: 56px; object-fit: cover; flex: none; background: #ddd; border-radius: 50%; }
+  .entry .t { font-weight: 700; font-size: 1.15rem; display: block; line-height: 1.25; }
+  .entry .m { color: var(--muted); font-size: .92rem; }
+  .entry .body { padding: 0 0 1.4rem 72px; max-width: none; }
+  .entry .body p { margin-bottom: 1rem; }
+  .entry .body a { color: var(--accent); }
+  .entry .body h4 { font-size: 1.05rem; font-weight: 800; margin: 1.6rem 0 .4rem; }
+  .entry .body .pics { display: flex; flex-wrap: wrap; gap: 1rem; margin: .4rem 0 1.2rem; }
+  .entry .body .pics img { height: 260px; width: auto; max-width: 100%; object-fit: contain; background: #fff; }
+  @media (max-width: 560px) { .entry .body { padding-left: 0; } }
+
+  /* Detail page (ceramics) */
+  .back { display: inline-block; margin: .6rem 0 1rem; color: var(--muted); }
+  .back:hover { color: var(--accent); }
+  h1.small-h { font-size: clamp(2.4rem, 8vw, 5.5rem); }
+  .detail-img { aspect-ratio: 16 / 10; width: 100%; max-width: 900px; object-fit: cover; background: #ddd; margin: 1rem 0 1.5rem; display: block; }
+  .detail p { max-width: 60ch; margin-bottom: 1rem; }
+
+  /* About */
+  .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 3rem; align-items: start; }
+  @media (max-width: 760px) { .about { grid-template-columns: 1fr; } }
+  .portrait { aspect-ratio: 3 / 4; width: 100%; object-fit: cover; background: #cfd3da; display: block; }
+  .about p { max-width: 58ch; margin-bottom: 1.1rem; }
+  .about h2 { font-size: 1.1rem; font-weight: 800; margin: 2rem 0 .5rem; }
+  .about ul { list-style: none; }
+  .about li { padding: .35rem 0; border-top: 1px solid var(--line); }
+  .btn { display: inline-block; margin-top: 1.2rem; padding: .7rem 1.4rem; border: 2px solid var(--ink); font-weight: 700; }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  /* Gallery popup (photo series, fine art, design) */
+  dialog { background: var(--paper); color: var(--ink); border: 0; width: min(1240px, 95vw); max-height: 92vh; padding: clamp(1rem, 2.5vw, 2rem); margin: auto; overflow: auto; }
+  dialog::backdrop { background: rgba(0, 0, 0, .55); }
+  dialog .bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: .6rem; }
+  dialog h2 { font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 800; line-height: 1.1; }
+  dialog .lb-meta { color: var(--muted); max-width: 70ch; margin-bottom: 1.4rem; white-space: pre-line; }
+  dialog .close { border: 2px solid var(--ink); background: none; color: inherit; font: inherit; font-weight: 700; padding: .4rem 1rem; cursor: pointer; }
+  dialog .close:hover { background: var(--ink); color: var(--paper); }
+  dialog .grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+  dialog .thumb { margin-bottom: 0; aspect-ratio: 4 / 5; }
+
+  footer {
+    display: flex; flex-wrap: wrap; gap: 1.4rem; justify-content: space-between;
+    padding: 1.6rem clamp(1.2rem, 4vw, 3rem); border-top: 1px solid var(--line);
+    font-size: .95rem; color: var(--muted);
+  }
+  footer a:hover { color: var(--accent); }
+  .social { display: flex; gap: 1.2rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header>
+  <a class="brand" href="#home">Quana Cannon</a>
+  <nav class="top-links" aria-label="Main">
+    <a class="hide-sm" href="#home">Work</a>
+    <a href="#about">About</a>
+    <a href="mailto:qc102@wellesley.edu">Contact</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <!-- HOME -->
+  <section class="view" id="home" aria-label="Home">
+    <ul class="index">
+      <li><a href="#fine-art">
+        <svg class="shape lemon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0C13 7 17 11 24 12C17 13 13 17 12 24C11 17 7 13 0 12C7 11 11 7 12 0Z"/></svg>Fine art</a></li>
+      <li><a href="#design">
+        <svg class="shape pink" viewBox="0 0 50 50" aria-hidden="true"><path fill="currentColor" d="M25 3C38 0 48 10 47 24C46 38 34 48 22 46C9 44 1 33 4 20C7 9 16 4 25 3Z"/></svg>Design</a></li>
+      <li><a href="#ceramics">
+        <svg class="shape yellow" viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M2 16H46C46 32 36 44 24 44C12 44 2 32 2 16Z"/></svg>Ceramics</a></li>
+      <li><a href="#media">
+        <svg class="shape sky" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="8"/><circle cx="24" cy="24" r="6" fill="currentColor"/></svg>Media</a></li>
+      <li><a href="#dance">
+        <svg class="shape red" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 8C34 8 34 24 24 24C14 24 14 40 38 40" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg>Dance</a></li>
+      <li><a href="#writing">
+        <svg class="shape blue" viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><circle cx="24" cy="12" r="10"/><circle cx="36" cy="24" r="10"/><circle cx="24" cy="36" r="10"/><circle cx="12" cy="24" r="10"/></g></svg>Writing</a></li>
+    </ul>
+    <p class="intro">Quana Cannon is a multimedia artist, educator, and environmental activist working across illustration, design, ceramics, digital media, and movement.</p>
+  </section>
+
+  <!-- FINE ART -->
+  <section class="view" id="fine-art" aria-label="Fine art">
+    <p class="eyebrow">Fine art</p>
+    <h1>Choose a medium</h1>
+    <p class="lede">Oil painting, digital illustration, drawing, and visual journals. Open a piece to see selected works.</p>
+    <div class="grid" id="grid-fine-art"></div>
+  </section>
+
+  <!-- DESIGN -->
+  <section class="view" id="design" aria-label="Design">
+    <h1>Design projects</h1>
+    <p class="lede">Graphic, scenic, book, logo, and material design. Open an image for the full story.</p>
+    <div class="grid" id="grid-design"></div>
+  </section>
+
+  <!-- CERAMICS -->
+  <section class="view" id="ceramics" aria-label="Ceramics">
+    <h1>Pottery projects</h1>
+    <p class="lede">Thrown and hand-built vessels. Wellesley College Pamela Daniels Fellowship Awardee (2025). ClaySpace Lisle 3x Sarah Jo Hermanson Scholarship winner (2021, 2023, 2025).</p>
+    <div class="grid" id="grid-ceramics"></div>
+  </section>
+
+  <!-- PHOTO, VIDEO, AUDIO -->
+  <section class="view" id="media" aria-label="Photo, video, and audio">
+    <h1>Photo, Video, Audio</h1>
+
+    <h2 class="sub">Photography</h2>
+    <p class="lede">Directing, photography, and Photoshop editing. Click a cover to open the full set.</p>
+    <div class="grid" id="grid-photo"></div>
+
+    <h2 class="sub">Moving image</h2>
+    <p class="lede">Edited in Adobe Premiere Pro, CapCut, DaVinci Resolve, Videoleap, and more.</p>
+    <div class="grid wide" id="grid-video"></div>
+
+    <h2 class="sub">Podcast</h2>
+    <div class="episode">
+      <h3>T</h3>
+      <p>Quana discusses the structural issues educators faced during the COVID-19 pandemic with Mrs. Joy, a Black woman educator from Arkansas. Particular focus on: intersectionality and invisible labor, essential workers' rights and teacher unions, local politics during the pandemic, health/disability, and why educators are now leaving the field. Created for EDUC 238: Education in Uncertainty, taught by Dr. Orelia Johnathan from the Harvard Graduate School of Education. </p>
+      <!-- Add your file: <audio controls preload="none" src="audio/episode-04.mp3"></audio> -->
+      <audio controls preload="none"></audio>
+    </div>
+  </section>
+
+  <!-- DANCE -->
+  <section class="view" id="dance" aria-label="Dance">
+    <h1>Dance</h1>
+    <div class="feature">
+      <img class="thumb land" id="dance-feature-img" alt="Placeholder image for featured performance">
+      <div>
+        <p class="small">Featured performance</p>
+        <h2>JAM ON IT 2026: Wellesley Freestyle</h2>
+        <p>Performed at Freestyle's own semesterly show in the spring of 2026. I served as the team's Co-President and primary coordinator in my senior year, after being an active member throughout college.</p>
+      </div>
+    </div>
+    <h2 class="sub">Performances and rehearsals</h2>
+    <p class="lede">Replace each tile with a video embed.</p>
+    <div class="grid wide" id="grid-dance"></div>
+  </section>
+
+  <!-- WRITING -->
+  <section class="view" id="writing" aria-label="Writing">
+    <h1>Writing</h1>
+    <div class="entries" id="entries"></div>
+  </section>
+
+  <!-- DETAIL (filled by script) -->
+  <section class="view detail" id="detail" aria-label="Project detail"></section>
+
+  <!-- ABOUT -->
+  <section class="view" id="about" aria-label="About">
+    <h1>About</h1>
+    <div class="about">
+      <img class="portrait" id="portrait-img" alt="Portrait of Quana Cannon" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='800'><rect width='600' height='800' fill='%23cfd3da'/></svg>">
+      <div>
+        <p>Hi! I'm Quana, an artist and educator with roots in climate activism.  </p>
+        <p>I am an interdisciplinary artist who works between painting, drawing, sculpture, and photography to explore motifs of intimacy, loss, and natural regeneration. My creative impulse is a process and pursuit of love – an act of devotion to capture fleeting moments of life and its tenderness.</p>
+        <p>More specifically, I am interested in the boundaries and implications of a portrait. Calling to classical portraiture, which imbues qualities of life and value onto its subjects, many of my works delve into the intimate particularity and likeness of an individual. However, my range of “sitters” span far beyond the traditional human figure. As an oil painter and potter with undeniable roots in digital fanart, I reference the histories and adaptabilities of my mediums to play with conventions of worth, legibility, and subjecthood in portraiture. Whether molding the contours of the human form, the trunk of a tree, or a lopsided clay vessel, I turn to portraiture to work through my bodily experience of seeing, feeling, and knowing. Driven by the manual instinct to create, I hope for my works to physically embody lives of their own.</p>
+        <p>Outside of visual art, I am a lover of dance and music, who works to foster collaborative and creative learning spaces.</p>
+        <h2>Education</h2>
+        <ul>
+          <li>B.A. in Education Studies &amp; Studio Arts, Wellesley College, 2026</li>
+        </ul>
+        <h2>Awards</h2>
+        <ul>
+          <li>Wellesley College Pamela Daniels Fellowship Awardee (2025)</li>
+          <li>ClaySpace Lisle Sarah Jo Hermanson Scholarship, 3x winner (2021, 2023, 2025)</li>
+          <li>Thomas J. Watson Traveling Fellowship Finalist (2025)</li>
+        </ul>
+        <h2>Around the world!</h2>
+        <ul>
+          <li>Lubbock, Texas</li>
+          <li>Kuala Lumpur, Malaysia</li>
+          <li>Greater Chicago, Illinois - THE FIELD MUSEUM of NATURAL HISTORY, THE MORTON ARBORETUM</li>
+          <li>Xishuangbanna, China - CHINESE ACADEMY of SCIENCES, XISHUANGBANNA TROPICAL BOTANICAL GARDEN</li>
+          <li>Wellesley & Boston, Massachusetts - WELLESLEY COLLEGE</li>
+          <li>Taipei, Taiwan - STORYSTUDIO</li>
+          <li>Jingdezhen, China - YIBOSHE POTTERY HOUSE</li>
+          <li>Shanghai, China - SHANGHAI CITY BOTANICAL GARDEN</li>
+          <li>West Kalimantan, Indonesia - ALAM SEHAT LESTARI</li>
+        </ul>
+        <a class="btn" href="mailto:qc102@wellesley.edu">Email me</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>© <span id="yr"></span> Quana Cannon</span>
+  <span class="social">
+    <a href="https://www.instagram.com/puddos" rel="noopener">Instagram</a>
+    <a href="https://www.linkedin.com/quanacannon" rel="noopener">LinkedIn</a>
+  </span>
+</footer>
+
+<dialog id="lightbox" aria-labelledby="lb-title">
+  <div class="bar"><h2 id="lb-title">Series</h2><button class="close" type="button" id="lb-close">Close</button></div>
+  <p class="lb-meta" id="lb-meta"></p>
+  <div class="grid" id="lb-grid"></div>
+</dialog>
+
+<script>
+
+  /* =====================================================================
+     HOW TO ADD YOUR OWN IMAGES
+     ---------------------------------------------------------------------
+     1. Next to this index.html is a folder called "images" with your
+        photos in subfolders (images/fine art/..., images/design projects/...,
+        images/pottery/...). On GitHub: Add file > Upload files, and keep
+        the same folder names.
+     2. Find the project below.
+     3. Paste your file path between the quotes, e.g.
+           cover: 'images/fine art/oil studies/IMG_1089.jpeg'
+        Empty quotes '' = a tinted placeholder shows instead.
+     4. Save, commit, refresh. Use jpg, png, webp, or gif. Names are
+        case-sensitive: 'Photo.JPG' is not 'photo.jpg'.
+
+     What each field means
+        cover   = the thumbnail on the section page
+        images  = the large pictures in that project's gallery popup
+        thumb   = video thumbnail          icon = small circle in Writing
+        embed   = (videos) a playable embed link, e.g. a Google Drive
+                  '.../file/d/ID/preview' link or a YouTube embed link
+        text    = optional description shown under the title in the popup
+        body    = (writing) the full piece, as HTML paragraphs
+     Tip: a placeholder where you expected a photo means check the file
+     name and folder.
+     ===================================================================== */
+  var FA = 'images/fine art/', DP = 'images/design projects/', PT = 'images/pottery/';
+
+  var SITE = {
+
+    portrait: '',        // About page photo, e.g. 'images/about/portrait.jpg'
+    danceFeature: '',    // Dance page featured performance image
+
+    /* ---------- FINE ART ---------- */
+    'fine-art': [
+      { title: 'Down To My Fingertips', meta: 'Oil on canvas and unfired stoneware · ARTS 317/318-H Senior Seminar, 2026',
+        cover: FA + '1 down to my fingertips/gs-01.jpg',
+        images: [FA + '1 down to my fingertips/gs-01.jpg', FA + '1 down to my fingertips/gs-02.jpg'],
+        text: 'Senior cumulative project, advised by Professor Genevieve Cohn. A series of oil paintings paired with raw, unfired clay vessels: each painting serves as a representation and immortalization of its fragile, yet infinitely regenerative, ceramic counterpart. In some iterations, I invited loved ones to take my place at the pottery wheel, and painted both the creator and their creation. Read the full artist statement under Writing.' },
+
+      { title: 'Squeeze / Stretch', meta: 'Oil on canvas · ARTS 218 final project, 2025',
+        cover: FA + 'squeeze:stretch/IMG_1027.jpeg',
+        images: [FA + 'squeeze:stretch/gs-01.jpg', FA + 'squeeze:stretch/gs-02.jpg', FA + 'squeeze:stretch/gs-03.jpg', FA + 'squeeze:stretch/gs-04.jpg', FA + 'squeeze:stretch/gs-05.jpg', FA + 'squeeze:stretch/gs-06.jpg', FA + 'squeeze:stretch/gs-07.jpg', FA + 'squeeze:stretch/gs-08.jpg',
+                 FA + 'squeeze:stretch/IMG_0879.jpeg', FA + 'squeeze:stretch/IMG_0995.jpeg', FA + 'squeeze:stretch/IMG_1027.jpeg', FA + 'squeeze:stretch/IMG_1032.jpeg', FA + 'squeeze:stretch/IMG_1032 2.jpeg', FA + 'squeeze:stretch/IMG_1046.jpeg', FA + 'squeeze:stretch/IMG_1049.jpeg', FA + 'squeeze:stretch/IMG_1057.jpeg', FA + 'squeeze:stretch/IMG_1064.jpeg', FA + 'squeeze:stretch/IMG_1066.jpeg'],
+        text: 'Independent final project for Oil Painting From Life with Professor Genevieve Cohn. I decided to turn in the direction of self portraits to expand on and explore my understanding of both oil paint as a medium as well as my perception of self. Observing myself through a makeshift stacked-mirror-easel setup, I experimented with abstracted, realistic, and obstructed takes on the traditional self portrait.\n\nAfter experimenting, I began a series that married my love for portraiture with a newfound interest in abstraction, color intentionality, and experimentation. I imagined squeezing and stretching my face to fill the varying dimensions of each canvas, portraying different elements of identity in each embodied canvas. Two of the paintings involved a limited 3 color palette: the warm and cool toned paints of a specific color, along with a contrasting accent color (e.g. Ultramarine Blue, Cerulean Blue, & Alizarin Crimson).' },
+
+      { title: 'Oil Painting From Life', meta: 'Oil studies · ARTS 218, Fall 2025',
+        cover: FA + 'oil studies/gs-01.jpg',
+        images: [FA + 'oil studies/gs-01.jpg', FA + 'oil studies/gs-02.jpg', FA + 'oil studies/gs-03.jpg', FA + 'oil studies/gs-04.jpg', FA + 'oil studies/gs-05.jpg', FA + 'oil studies/gs-06.jpg', FA + 'oil studies/gs-07.jpg', FA + 'oil studies/gs-08.jpg', FA + 'oil studies/gs-09.jpg',
+                 FA + 'oil studies/IMG_1089.jpeg', FA + 'oil studies/IMG_1104.jpeg', FA + 'oil studies/IMG_1106.jpeg', FA + 'oil studies/IMG_1115.jpeg', FA + 'oil studies/IMG_1119.jpeg', FA + 'oil studies/IMG_1124.jpeg', FA + 'oil studies/IMG_1131.jpeg', FA + 'oil studies/IMG_9485.jpeg'],
+        text: 'Coursework with Professor Genevieve Cohn.\nAssignment 1, Value Studies: 8 step value scale, 3 value study (still life), closed grisailles study (still life), direct application.\nAssignment 2, Eggs: introducing a limited color palette with value, a self-designed still life setup, and an open grisailles painting of a constructed paper sculpture built up in layers of glaze.\nAssignment 3, Master Copy and Introducing Color: master copy of Two Pears (1990) by Euan Uglow.\nAssignment 3.5, Response Painting: portrait of a paper sculpture of Mr. Elf (my recurring childhood character).' },
+
+      { title: 'Commissioned Digital Portraits', meta: 'Procreate, digital illustration',
+        cover: FA + '2 portraits/yi.JPG',
+        images: [FA + '2 portraits/yi.JPG', FA + '2 portraits/riku.JPG', FA + '2 portraits/po1.jpeg', FA + '2 portraits/po2.JPG', FA + '2 portraits/po3.jpeg', FA + '2 portraits/po5.JPG'],
+        text: 'I excel at using Procreate! I enjoy creating illustrations on my iPad and have a passion for capturing life through portraiture.' },
+
+      { title: 'Digital Illustration', meta: 'Procreate, digital illustration and fanart',
+        cover: FA + 'digital illustration/gs-02.jpg',
+        images: [FA + 'digital illustration/gs-01.png', FA + 'digital illustration/gs-02.jpg', FA + 'digital illustration/gs-03.jpg', FA + 'digital illustration/gs-04.jpg', FA + 'digital illustration/gs-05.jpg', FA + 'digital illustration/gs-06.jpg', FA + 'digital illustration/gs-07.jpg', FA + 'digital illustration/gs-08.jpg', FA + 'digital illustration/gs-09.jpg', FA + 'digital illustration/gs-10.jpg', FA + 'digital illustration/gs-11.jpg', FA + 'digital illustration/gs-12.jpg', FA + 'digital illustration/gs-13.jpg', FA + 'digital illustration/gs-14.jpg', FA + 'digital illustration/gs-15.jpg', FA + 'digital illustration/gs-16.jpg', FA + 'digital illustration/gs-17.jpg', FA + 'digital illustration/gs-18.jpg', FA + 'digital illustration/gs-19.jpg', FA + 'digital illustration/gs-20.jpg', FA + 'digital illustration/gs-21.jpg', FA + 'digital illustration/gs-22.jpg', FA + 'digital illustration/gs-23.jpg', FA + 'digital illustration/easter egg/gs-01.jpg', FA + 'digital illustration/easter egg/gs-02.jpg', FA + 'digital illustration/easter egg/gs-03.jpg',
+                 FA + 'fanart/IMG_8561.jpeg', FA + 'fanart/IMG_9008.jpeg', FA + 'fanart/IMG_1032.JPG', FA + 'fanart/IMG_3239.JPG', FA + 'fanart/IMG_7466.JPG', FA + 'fanart/IMG_5869.JPG', FA + 'fanart/Untitled_Artwork 5.JPG', FA + 'fanart/Untitled_Artwork 6.JPG'],
+        text: 'For the artworks that are celebrity portraits, I do not claim rights to the references or likenesses, and am not using my works for commercial use. These paintings are displayed to show my familiarity with digital art and skill in illustration.' },
+
+      { title: 'Visual Journals', meta: 'Sketchbooks, 2022–2025',
+        cover: FA + 'visual journals/journal 2/gs-01.png',
+        images: [FA + 'visual journals/journal 2/gs-01.png', FA + 'visual journals/journal 2/gs-02.png', FA + 'visual journals/journal 2/gs-03.png', FA + 'visual journals/journal 2/gs-04.png', FA + 'visual journals/journal 2/gs-05.png', FA + 'visual journals/journal 2/gs-06.png', FA + 'visual journals/journal 3/gs-01.png', FA + 'visual journals/journal 3/gs-02.png', FA + 'visual journals/journal 3/gs-03.png', FA + 'visual journals/journal 3/gs-04.png', FA + 'visual journals/journal 3/gs-05.png', FA + 'visual journals/journal 3/gs-06.png', FA + 'visual journals/journal 3/gs-07.png', FA + 'visual journals/journal 3/gs-08.png'],
+        text: 'Journal #2: 2022–2023. Journal #3: 2024–2025. Journal #4: May–August 2025. Journal #5: August–December 2025.\nJune–August 2024 in Xishuangbanna, Yunnan, China: a portrait of the hairy caterpillars that crawled onto my notebook and the tropical plant beside my bench, and a portrait of the lychee tree behind the house where I lived from ~2007–2009 on the Xishuangbanna Tropical Botanical Garden campus. The house has now been demolished, but the tree remains.' },
+
+      { title: 'Studies', meta: 'Medium, year',
+        cover: FA + 'studies/IMG_9336.JPG',
+        images: [FA + 'studies/IMG_9336.JPG', FA + 'studies/IMG_7789.jpeg', FA + 'studies/IMG_9735.jpeg', FA + 'studies/Untitled_Artwork 6.JPG'], text: '' },
+
+      { title: 'Charcoal', meta: 'Charcoal on paper, year',
+        cover: FA + 'charcoal/IMG_2009.jpeg',
+        images: [FA + 'charcoal/IMG_2009.jpeg', FA + 'charcoal/IMG_3222.jpeg', FA + 'charcoal/IMG_3391.jpeg'], text: '' },
+
+      { title: 'AP Studio Art', meta: 'Medium, year',
+        cover: FA + 'AP Studio Art/Untitled_Artwork 2.JPG',
+        images: [FA + 'AP Studio Art/Untitled_Artwork 2.JPG', FA + 'AP Studio Art/Untitled_Artwork 5.JPG'], text: '' },
+
+      { title: 'Do Ew Know', meta: 'Medium, year',
+        cover: FA + 'do ew know/IMG_1826.JPG', images: [FA + 'do ew know/IMG_1826.JPG'], text: '' },
+
+      { title: 'The Digital/Analog Rift', meta: 'ARTS 208, Spring 2025',
+        cover: FA + 'digital analog rift/gs-01.jpg', images: [FA + 'digital analog rift/gs-01.jpg'],
+        text: 'Coursework with Professor Kathya Landeros. First assignment: contact sheet.' },
+
+      { title: 'Traditional Chinese Painting', meta: 'National Taiwan University Traditional Chinese Painting Club, Fall 2024',
+        cover: '', images: ['', ''], text: '' },
+
+      { title: 'Coursework, Fall 2023', meta: 'Medium, 2023',
+        cover: FA + 'fall 2023/gs-01.jpg',
+        images: [FA + 'fall 2023/gs-01.jpg', FA + 'fall 2023/gs-02.jpg', FA + 'fall 2023/gs-03.jpg', FA + 'fall 2023/gs-04.jpg', FA + 'fall 2023/gs-05.jpg', FA + 'fall 2023/gs-06.jpg', FA + 'fall 2023/gs-07.jpg'], text: '' },
+
+      { title: 'Early Work, 2021–2022', meta: 'Medium, 2021–2022',
+        cover: FA + '2021-2022/gs-01.jpg', images: [FA + '2021-2022/gs-01.jpg', FA + '2021-2022/gs-02.jpg'], text: '' },
+
+      { title: 'Early Work, 2019', meta: 'Medium, 2019',
+        cover: FA + '2019/gs-01.jpg', images: [FA + '2019/gs-01.jpg', FA + '2019/gs-02.jpg'], text: '' },
+
+      { title: 'Selected Works', meta: 'Highlights from my portfolio home page',
+        cover: 'images/about/home/gs-01.jpg',
+        images: ['images/about/home/gs-01.jpg', 'images/about/home/gs-02.png', 'images/about/home/gs-03.jpg', 'images/about/home/gs-04.jpg', 'images/about/home/gs-05.png', 'images/about/home/gs-06.jpg', 'images/about/home/gs-07.png'], text: '' }
+    ],
+
+    /* ---------- DESIGN ---------- */
+    'design': [
+      { title: 'Up With The Wind', meta: "Illustrated children's book · Children's Literature, 2024",
+        cover: DP + 'up with the wind/d5.jpeg', images: [DP + 'up with the wind/d5.jpeg', DP + 'up with the wind/gs-01.jpg'],
+        text: "An illustrated children's book I proposed and designed for my Children's Literature class.\n\nGrace loves summertime and yellow dandelions. But before she knows it, all the flowers have turned into white balls of fluff! One day, a giant gust of wind suddenly blows Grace away from her beloved field of blossoms. She holds on to a dandelion seed and is carried to faraway places that she’s not sure if she can call home. Up With The Wind follows Grace on her journey as she grapples with the idea of belonging, what it means to change, and discovers how to bloom in unexpected circumstances." },
+
+      { title: 'Stages & Scenes', meta: 'Scenic design · THST: Scenic Design as a Collaborative Art, Fall 2025',
+        cover: DP + 'stages & scenes/egg.png',
+        images: [DP + 'stages & scenes/egg.png', DP + 'stages & scenes/gs-01.jpg',DP + 'stages & scenes/IMG_0768.jpeg', DP + 'stages & scenes/IMG_0774.jpeg', DP + 'stages & scenes/IMG_2141.jpeg', DP + 'stages & scenes/IMG_7873.jpeg', DP + 'stages & scenes/IMG_7876.jpeg', DP + 'stages & scenes/IMG_9517.jpeg', DP + 'stages & scenes/IMG_9762.jpeg'],
+        text: 'Instructed by Janie Howland. My first class in the Theatre Department!\nGained expertise in: the comprehensive scenic design process, from ideation to delivery; drafting floor plans; creating miniature iterative prototypes; lighting design; script interpretation; creative collaborative problem-solving; and the implicit connotations of color, shape, and sensory elements.' },
+
+      { title: 'Logo Design', meta: 'NNHS Vertigo literary magazine · Chief Design Editor',
+        cover: DP + 'logos/gs-01.png', images: [DP + 'logos/gs-01.png', DP + 'logos/gs-02.png', DP + 'logos/gs-03.jpg'],
+        text: "Logos created for my high school's literary magazine, NNHS Vertigo, of which I was the Chief Design Editor! Although these samples are visually busy, I have since developed skills in streamlined and simplified shape design." },
+
+      { title: 'Bridge of Counterstories', meta: 'Client or concept, year',
+        cover: DP + 'bridge of counterstories/bridge.png',
+        images: [DP + 'bridge of counterstories/bridge.png', DP + 'bridge of counterstories/IMG_7895.jpeg', DP + 'bridge of counterstories/IMG_7967.jpeg'], text: '' },
+
+      { title: 'Loving', meta: 'Client or concept, year',
+        cover: DP + 'loving/crysgray2.png', images: [DP + 'loving/crysgray2.png'], text: '' },
+
+      { title: 'Thank You!', meta: 'Client or concept, year',
+        cover: DP + 'thank you!/IMG_0903.jpeg', images: [DP + 'thank you!/IMG_0903.jpeg'], text: '' },
+
+      { title: 'Posters',           meta: 'Client or concept, year', cover: '', images: ['', '', ''], text: '' },
+      { title: 'Sewing',            meta: 'Material design, year',   cover: '', images: ['', '', ''], text: '' },
+      { title: 'Siapo Barkcloth',   meta: 'Material design, year',   cover: '', images: ['', '', ''], text: '' },
+      { title: 'Weaving',           meta: 'Material design, year',   cover: '', images: ['', '', ''], text: '' }
+    ],
+
+    /* ---------- CERAMICS (10) ---------- */
+    'ceramics': [
+      { title: 'Piece 1',  meta: 'White stoneware clay, assorted glazes, 2023', cover: PT + 'wavypot.jpeg', images: [PT + 'wavypot.jpeg', '', ''], text: '' },
+      { title: 'Grapefruit', meta: 'Clay body, glaze, year', cover: PT + 'grapefruit/IMG_3130.jpeg', images: [PT + 'grapefruit/IMG_3130.jpeg', PT + 'grapefruit/IMG_3137.jpeg'], text: '' },
+      { title: 'Piece 3',  meta: 'Clay body, glaze, year', cover: '', images: ['', '', ''], text: '' },
+      { title: 'Piece 4',  meta: 'Clay body, glaze, year', cover: '', images: ['', '', ''], text: '' },
+      { title: 'Piece 5',  meta: 'Clay body, glaze, year', cover: '', images: ['', '', ''], text: '' },
+      { title: 'Piece 6',  meta: 'Clay body, glaze, year', cover: '', images: ['', '', ''], text: '' },
+      { title: 'Piece 7',  meta: 'Clay body, glaze, year', cover: '', images: ['', '', ''], text: '' },
+      { title: 'Piece 8',  meta: 'Clay body, glaze, year', cover: '', images: ['', '', ''], text: '' },
+      { title: 'Piece 9',  meta: 'Clay body, glaze, year', cover: '', images: ['', '', ''], text: '' },
+      { title: 'Piece 10', meta: 'Clay body, glaze, year', cover: '', images: ['', '', ''], text: '' }
+    ],
+
+    /* ---------- PHOTOGRAPHY (click a cover to open its set) ---------- */
+    'photo': [
+      { title: "Wellesley Freestyle Photoshoot", meta: "Spring 2025 · directing, photography, Photoshop editing",
+        cover: 'images/photography/freestyle spring 25/gs-01.png',
+        images: ['images/photography/freestyle spring 25/gs-01.png', 'images/photography/freestyle spring 25/gs-02.png', 'images/photography/freestyle spring 25/gs-03.png', 'images/photography/freestyle spring 25/gs-04.jpg', 'images/photography/freestyle spring 25/gs-05.png', 'images/photography/freestyle spring 25/gs-06.png', 'images/photography/freestyle spring 25/gs-07.png', 'images/photography/freestyle spring 25/gs-08.jpg', 'images/photography/freestyle spring 25/gs-09.jpg', 'images/photography/freestyle spring 25/gs-10.png', 'images/photography/freestyle spring 25/gs-11.png', 'images/photography/freestyle spring 25/gs-12.png', 'images/photography/freestyle spring 25/gs-13.png'],
+        text: "Samples from Wellesley Freestyle's Spring '25 photoshoot. For this set, I contributed to directing, photography, and Photoshop editing." },
+      { title: 'Graduation Portraits', meta: 'For my older sister',
+        cover: 'images/photography/graduation/gs-01.jpg',
+        images: ['images/photography/graduation/gs-01.jpg', 'images/photography/graduation/gs-02.jpg', 'images/photography/graduation/gs-03.jpg', 'images/photography/graduation/gs-04.jpg', 'images/photography/graduation/gs-05.jpg', 'images/photography/graduation/gs-06.jpg', 'images/photography/graduation/gs-07.jpg', 'images/photography/graduation/gs-08.jpg', 'images/photography/graduation/gs-09.jpg', 'images/photography/graduation/gs-10.jpg', 'images/photography/graduation/gs-11.jpg', 'images/photography/graduation/gs-12.jpg', 'images/photography/graduation/gs-13.jpg', 'images/photography/graduation/gs-14.jpg', 'images/photography/graduation/gs-15.jpg'],
+        text: "Graduation photos for my older sister. I'm very particular when it comes to posing instructions!" },
+      { title: 'Series 3', meta: 'Year, location', cover: '', images: ['', '', '', '', '', '', '', ''] },
+      { title: 'Series 4', meta: 'Year, location', cover: '', images: ['', '', '', '', '', '', '', ''] }
+    ],
+
+    /* ---------- MOVING IMAGE ---------- */
+    'video': [
+      { title: 'WKSA 2025 Annual Culture Show: Opening Video',
+        meta: 'Wellesley Korean Student Association, 2025. Edited the opening video after researching the editing style of The Bachelor participant introductions (font, comedic timing, transitions).',
+        thumb: '', embed: 'https://drive.google.com/file/d/1DIac308nrkLKZWhhuIfpiF03QSVhadN_/preview' },
+      { title: 'XPRIZE Rainforest 2024: Welcome to the Jungle',
+        meta: 'Promotional video draft for a finalist team in XPRIZE Rainforest, a biotechnology for conservation competition.',
+        thumb: '', embed: 'https://drive.google.com/file/d/1PGbEqhf7O0VkYKEJBg6m-vAmB0Yq3iKY/preview' },
+      { title: 'Video title three', meta: 'Year, venue', thumb: '' }
+    ],
+
+    /* ---------- DANCE FILMS AND REHEARSAL FOOTAGE (4) ---------- */
+    'dance': [
+      { title: 'Dance film one',    meta: 'Year, collaborators', thumb: '' },
+      { title: 'Dance film two',    meta: 'Year, collaborators', thumb: '' },
+      { title: 'Dance film three',  meta: 'Year, collaborators', thumb: '' },
+      { title: 'Rehearsal footage', meta: 'Year, collaborators', thumb: '' }
+    ],
+
+    /* ---------- WRITING (dropdowns, small round icons) ---------- */
+    'writing': [
+      { title: 'Chicago Archaeopteryx', meta: 'The Field Museum - exhibition label update - 2025', icon: '' },
+      { title: 'Down to My Fingertips', meta: 'Jewett Arts Gallery - artist statement - 2026', icon: '',
+        body: '<p>Down To My Fingertips indulges in the ache and longing of known impermanence, while offering a space to memorialize what we hold dear. The project consists of a series of oil paintings paired with raw, unfired clay vessels. Each painting serves as a representation and immortalization of its fragile, yet infinitely regenerative, ceramic counterpart. In some iterations, I invited loved ones to take my place at the pottery wheel, and painted both the creator and their creation. Traces of human touch are embedded within the physicality of the works – in the exertion of force and energy onto the clay, and in the movement of decisive, active brushstrokes. As such, they serve as a manifestation of cumulative lived histories, invested time and care, and my own intimate relationships. I am drawn to unfired stoneware clay for its unforgiving, humbling fragility, its forgiving, hopeful, and cyclical ability to return to wet earth, as well as its lack of commodifiable utility. Through oil painting, I cling onto hopes of preserving my mortal subject’s identity through abstracted, essentialized portraits, acknowledging the history of portraiture as a means of solidifying legitimacy and legacy.</p>' +
+              '<p>This body of work ultimately centers my first serious experiences with grief, death, and acceptance after losing both my childhood best friend and a family member within the same month last year. I ruminate on unpredictability, fragmented memories, and ephemerality through a process of obscuring and representing subjects I know intimately. At the heart of my vibrant color palettes and humble clay forms, I grapple with what is kept, negotiated, and left behind when one experiences loss.</p>' +
+              '<p><a href="https://sites.google.com/wellesley.edu/art-dept-exhibitions/exhibitions/tender-instincts" rel="noopener">2026 Senior Exhibition landing page</a></p>' },
+      { title: 'Evolving Practices: Imagination in Youth Environmental Education', meta: 'Thomas J. Watson Traveling Fellowship - finalist statement of purpose - 2025', icon: '' },
+      { title: 'Tiger Charms', meta: 'Taiwan National History Museum - bilingual gift store item labels - 2024 ', icon: 'images/writing/tiger charms/image3.png',
+        body: '<p>My recent internship placement at StoryStudio Taiwan tasked me with writing the English item descriptions for two new products in the National Museum of Taiwan History&rsquo;s gift shop. To make the information more accessible to foreigners (myself included) in the English version, additional research was necessary to fill in gaps of cultural and historical understanding.</p>' +
+
+              '<h4>TW Pocket Museum Select &ndash; Tiger General Patch Keychain</h4>' +
+              '<div class="pics"><img src="images/writing/tiger charms/image3.png" alt="Tiger General patch keychain, image 1" loading="lazy"><img src="images/writing/tiger charms/image4.png" alt="Tiger General patch keychain, image 2" loading="lazy"></div>' +
+              '<p lang="zh-Hant">&#21830;&#21697;&#21517;&#31281;&#65306;&#21475;&#34955;&#21338;&#29289;&#39208;&#31934;&#36984;&mdash;&mdash;&#34382;&#29242;&#24067;&#31456;&#21029;&#37341;<br>&#21830;&#21697;&#20171;&#32057;&#65306;&#26412;&#27454;&#21514;&#39166;&#20197;&#33274;&#21490;&#21338;&#39208;&#34255;&#12296;&#26408;&#38613;&#34382;&#29242;&#31070;&#20687;&#12297;&#28858;&#34253;&#26412;&#65292;&#23559;&#23041;&#29467;&#30340;&#34382;&#29242;&#24418;&#35937;&#36681;&#21270;&#28858;&#21487;&#24859;&#30340;Q&#29256;&#24067;&#31456;&#12290;&#39208;&#34255;&#20013;&#30340;&#34382;&#29242;&#40643;&#24213;&#40657;&#26001;&#12289;&#36896;&#22411;&#36887;&#36259;&#65292;&#26159;&#33274;&#28771;&#27665;&#38291;&#20449;&#20208;&#20013;&#23432;&#35703;&#20818;&#31461;&#33287;&#39493;&#37034;&#37806;&#29022;&#30340;&#37325;&#35201;&#31070;&#31047;&#12290;&#34382;&#29242;&#19968;&#33324;&#20998;&#28858;&#40643;&#27611;&#33287;&#40657;&#27611;&#20841;&#31278;&#65292;&#20316;&#28858;&#31119;&#24503;&#27491;&#31070;&#30340;&#22352;&#39438;&#65292;&#34382;&#29242;&#20197;&#21191;&#29467;&#30340;&#23039;&#24907;&#23432;&#35703;&#24287;&#23431;&#12290;&#38614;&#28982;&#33274;&#28771;&#27794;&#26377;&#32769;&#34382;&#65292;&#34382;&#23815;&#25308;&#20381;&#28982;&#30427;&#34892;&#65292;&#35937;&#24501;&#33879;&#20445;&#35703;&#21644;&#31048;&#31119;&#30340;&#25991;&#21270;&#20659;&#25215;&#12290;</p>' +
+              '<p>Inspired by the National Museum of Taiwan History&rsquo;s Tiger General statue (&#34382;&#29242; H&#468; Y&eacute;), this keychain transforms the ferocious image of the revered cultural symbol into an adorable embroidered patch. Like the collection&rsquo;s artifact, the product depicts a platformed yellow tiger with playful black stripes swirling across its body. It comes with a metal keychain clasp for immediate use.</p>' +
+              '<p>The Tiger General serves as an important deity in Taiwanese folk belief, protecting children and warding off evil spirits. Its additional duties include guarding temples, supporting primary gods, and bringing fortune into the lives of its worshippers. Despite the absence of tigers in Taiwan, their worship remains prevalent, upholding the people&rsquo;s belief in divine protection and blessings.</p>' +
+
+              '<h4>TW Pocket Museum Select &ndash; Silver Military Medal Patch Keychain</h4>' +
+              '<div class="pics"><img src="images/writing/tiger charms/image1.png" alt="Silver Military Medal patch keychain, image 1" loading="lazy"><img src="images/writing/tiger charms/image2.png" alt="Silver Military Medal patch keychain, image 2" loading="lazy"></div>' +
+              '<p lang="zh-Hant">&#21830;&#21697;&#21517;&#31281;&#65306;&#21475;&#34955;&#21338;&#29289;&#39208;&#31934;&#36984;&mdash;&mdash;&#63955;&#63799;&#25552;&#30563;&#36062;&#29260;&#24067;&#31456;&#21514;&#39166;<br>&#21830;&#21697;&#20171;&#32057;&#65306;&#26412;&#27454;&#21514;&#39166;&#20197;&#12296;&#38520;&#36335;&#25552;&#30563;&#26519;&#25991;&#23519;&#36062;&#29992;&#20845;&#37666;&#37504;&#29260;&#12297;&#28858;&#21407;&#22411;&#65292;&#35211;&#35657;&#38695;&#23792;&#26519;&#23478;&#23559;&#38936;&#26519;&#25991;&#23519;&#30340;&#36637;&#29004;&#25136;&#32318;&#65292;&#36889;&#26522;&#37504;&#29260;&#25512;&#28204;&#26159;&#20182;&#28310;&#20633;&#25480;&#20104;&#26377;&#21151;&#22763;&#20853;&#30340;&#29518;&#36062;&#12290;&#37504;&#29260;&#21576;&#30462;&#24418;&#65292;&#27491;&#38754;&#38613;&#21051;&#12300;&#38520;&#25552;&#30563;&#36557;&#38272;&#26519;&#12301;&#12289;&#12300;&#36062;&#12301;&#23383;&#65292;&#21608;&#22285;&#39166;&#20197;&#36899;&#29664;&#32011;&#65292;&#24037;&#34269;&#31934;&#28251;&#65292;&#20860;&#20855;&#35037;&#39166;&#24615;&#33287;&#27511;&#21490;&#24847;&#28085;&#12290;</p>' +
+              '<p>This keychain is modeled after the museum&rsquo;s &ldquo;Six-Coin Silver Medal&rdquo;, which commemorates the extensive military achievements of Lin Wen-Cha, a mid-19th century Taiwanese war hero from the historic Wufeng Lin family. After winning key victories against the Taiping army and suppressing the Dai Chao-chun rebellion, it is believed that Lin Wen-Cha awarded this medal to soldiers who demonstrated exceptional merit.</p>' +
+              '<p>The medal, crafted in the shape of a shield, features an engraving of the character &ldquo;&#36062;&rdquo; (Award) and the inscription &ldquo;&#20845;&#37666;&rdquo; (Six Coins) surrounded by a decorative beaded pattern. Originally forged in silver with precise hammering techniques, this symbol of Taiwan&rsquo;s history and craftsmanship is now available in the form of a neatly embroidered patch keychain. It comes with a metal keychain clasp for immediate use.</p>' }
+    ]
+  };
+
+  /* ---------------- Everything below is code; no need to edit ---------------- */
+  var tints = ['#f6b3c2', '#9cc6f2', '#fbd84a', '#ef8a7c', '#c3da3a', '#6f9bea'];
+
+  // Draws a tinted placeholder picture (used whenever a path is empty or broken)
+  function ph(w, h, color, label) {
+    var s = Math.min(w, h);
+    var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='" + w + "' height='" + h + "' viewBox='0 0 " + w + " " + h + "'>" +
+      "<rect width='100%' height='100%' fill='" + color + "'/>" +
+      "<g fill='none' stroke='#141414' stroke-opacity='.4' stroke-width='" + Math.max(3, s / 70) + "' stroke-linejoin='round' stroke-linecap='round'>" +
+      "<rect x='" + (w / 2 - s * .17) + "' y='" + (h / 2 - s * .17) + "' width='" + (s * .34) + "' height='" + (s * .34) + "' rx='" + (s * .02) + "'/>" +
+      "<circle cx='" + (w / 2 - s * .07) + "' cy='" + (h / 2 - s * .07) + "' r='" + (s * .035) + "'/>" +
+      "<path d='M" + (w / 2 - s * .17) + " " + (h / 2 + s * .12) + " L" + (w / 2 - s * .03) + " " + (h / 2 - s * .01) + " L" + (w / 2 + s * .05) + " " + (h / 2 + s * .07) + " L" + (w / 2 + s * .1) + " " + (h / 2 + s * .02) + " L" + (w / 2 + s * .17) + " " + (h / 2 + s * .1) + "'/>" +
+      "</g>" +
+      (label ? "<text x='50%' y='" + (h / 2 + s * .32) + "' text-anchor='middle' font-family='Arial,sans-serif' font-size='" + (s * .05) + "' fill='#141414' fill-opacity='.55'>" + label + "</text>" : "") +
+      "</svg>";
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+
+  // Builds the src (+ placeholder fallback) attributes for an <img>
+  function imgAttrs(path, w, h, tint, label) {
+    var fallback = ph(w, h, tint, label);
+    if (path && /\/$/.test(path)) path = '';   // a bare folder like 'images/' counts as empty
+    return 'src="' + (path ? esc(path) : fallback) + '" data-ph="' + fallback + '" onerror="this.onerror=null;this.src=this.dataset.ph"';
+  }
+
+  function tile(o) {
+    var el = document.createElement(o.embed ? 'div' : (o.href ? 'a' : 'button'));
+    el.className = 'work';
+    if (o.href) el.href = o.href; else if (!o.embed) el.type = 'button';
+    var alt = o.path ? esc(o.title || 'Image') : 'Placeholder image' + (o.title ? ': ' + esc(o.title) : '');
+    var media;
+    if (o.kind === 'vid' && o.embed) {
+      media = '<span class="thumb vid embed"><iframe src="' + esc(o.embed) + '" title="' + esc(o.title) + '" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe></span>';
+    } else if (o.kind === 'vid') {
+      media = '<span class="thumb vid"><img ' + imgAttrs(o.path, 1600, 900, o.tint, 'Video thumbnail') + ' alt="' + alt + '"></span>';
+    } else {
+      media = '<img class="thumb" ' + imgAttrs(o.path, 800, 1000, o.tint, 'Image placeholder') + ' alt="' + alt + '">';
+    }
+    el.innerHTML = media + '<h3>' + esc(o.title) + '</h3>' + (o.meta ? '<p>' + esc(o.meta) + '</p>' : '');
+    return el;
+  }
+
+  var DETAIL_KEYS = ['ceramics'];
+  var LABELS = { 'ceramics': 'Ceramics' };
+
+  // Ceramics: cards that still open a detail page
+  DETAIL_KEYS.forEach(function (key) {
+    var grid = document.getElementById('grid-' + key);
+    SITE[key].forEach(function (it, i) {
+      grid.appendChild(tile({ title: it.title, meta: it.meta, path: it.cover, tint: tints[i % tints.length], href: '#' + key + '/' + (i + 1) }));
+    });
+  });
+
+  // Fine art, design, photography: tiles open a gallery popup
+  var dlg = document.getElementById('lightbox');
+  function openSet(it, i) {
+    document.getElementById('lb-title').textContent = it.title;
+    document.getElementById('lb-meta').textContent = [it.meta, it.text].filter(Boolean).join('\n\n');
+    var g = document.getElementById('lb-grid'); g.innerHTML = '';
+    (it.images || []).forEach(function (p, j) {
+      g.appendChild(tile({ title: '', path: p, tint: tints[(i + j) % tints.length] }));
+    });
+    dlg.showModal();
+    dlg.scrollTop = 0;
+  }
+  ['fine-art', 'design', 'photo'].forEach(function (key) {
+    var grid = document.getElementById('grid-' + key);
+    SITE[key].forEach(function (it, i) {
+      var t = tile({ title: it.title, meta: it.meta, path: it.cover, tint: tints[i % tints.length] });
+      t.addEventListener('click', function () { openSet(it, i); });
+      grid.appendChild(t);
+    });
+  });
+  document.getElementById('lb-close').addEventListener('click', function () { dlg.close(); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+
+  // Video and dance film tiles
+  SITE.video.forEach(function (v, i) {
+    document.getElementById('grid-video').appendChild(tile({ title: v.title, meta: v.meta, path: v.thumb, embed: v.embed, tint: tints[(i + 2) % tints.length], kind: 'vid' }));
+  });
+  SITE.dance.forEach(function (v, i) {
+    document.getElementById('grid-dance').appendChild(tile({ title: v.title, meta: v.meta, path: v.thumb, embed: v.embed, tint: tints[(i + 3) % tints.length], kind: 'vid' }));
+  });
+
+  // Dance featured performance image
+  (function () {
+    var f = document.getElementById('dance-feature-img');
+    f.setAttribute('data-ph', ph(1600, 1000, tints[5], 'Featured performance'));
+    f.onerror = function () { f.onerror = null; f.src = f.getAttribute('data-ph'); };
+    f.src = SITE.danceFeature || f.getAttribute('data-ph');
+  })();
+
+  // About portrait (keeps the grey placeholder in the HTML if left empty)
+  if (SITE.portrait) document.getElementById('portrait-img').src = SITE.portrait;
+
+  // Writing dropdowns with small round icon images
+  var box = document.getElementById('entries');
+  SITE.writing.forEach(function (p, i) {
+    var d = document.createElement('details');
+    d.className = 'entry';
+    d.innerHTML = '<summary><img class="icon" ' + imgAttrs(p.icon, 112, 112, tints[i % tints.length], '') + ' alt="' + (p.icon ? '' : 'Placeholder icon for ' + esc(p.title)) + '">' +
+      '<span><span class="t">' + esc(p.title) + '</span><span class="m">' + esc(p.meta) + '</span></span></summary>' +
+      '<div class="body">' + (p.body || '<p>Paste the full piece here.</p>') + '</div>';
+    box.appendChild(d);
+  });
+
+  // Detail page (ceramics)
+  function renderDetail(sec, n) {
+    var list = SITE[sec];
+    var it = list && list[n - 1];
+    if (!it) return false;
+    var text = it.text || (it.meta + '. Add a description here: what you made, the materials or tools, and what you want people to notice.');
+    var imgs = '';
+    (it.images || []).forEach(function (p, k) {
+      imgs += '<img class="detail-img" ' + imgAttrs(p, 1600, 1000, tints[(n - 1 + k) % tints.length], 'Image placeholder ' + (k + 1)) +
+        ' alt="' + (p ? esc(it.title) + ', image ' + (k + 1) : 'Placeholder image ' + (k + 1) + ' for ' + esc(it.title)) + '">';
+      if (k === 0) imgs += '<p>' + esc(text) + '</p>';
+    });
+    document.getElementById('detail').innerHTML =
+      '<a class="back" href="#' + sec + '">← Back to ' + LABELS[sec].toLowerCase() + '</a>' +
+      '<h1 class="small-h">' + esc(it.title) + '</h1>' + imgs;
+    document.title = it.title + ' | Quana Cannon';
+    return true;
+  }
+
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // Hash router: #section or #section/number
+  function route() {
+    var parts = (location.hash || '#home').slice(1).split('/');
+    var id = parts[0];
+    if (parts[1] && SITE[id] && DETAIL_KEYS.indexOf(id) > -1 && renderDetail(id, +parts[1])) { id = 'detail'; }
+    else {
+      var target = document.getElementById(id);
+      if (!target || !target.classList.contains('view') || id === 'detail') id = 'home';
+      document.title = (id === 'home' ? '' : id.replace('-', ' ').replace(/^./, function (c) { return c.toUpperCase(); }) + ' | ') + 'Quana Cannon';
+    }
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('active', v.id === id); });
+    document.querySelectorAll('.top-links a').forEach(function (l) {
+      if (l.getAttribute('href') === '#' + id) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current');
+    });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  route();
+</script>
+</body>
+</html>
