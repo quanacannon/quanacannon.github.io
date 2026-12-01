@@ -78,7 +78,7 @@
     font-size: clamp(3rem, 11vw, 8rem); line-height: .95; margin: .2rem 0 1rem;
   }
   h2.sub { font-weight: 800; font-size: 1.6rem; margin: 3.2rem 0 .3rem; }
-  .lede { max-width: 56ch; color: var(--muted); margin-bottom: 1.8rem; }
+  .lede { max-width: none; color: var(--muted); margin-bottom: 1.8rem; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2.2rem 1.6rem; }
   .grid.wide { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
   .work { display: block; text-align: left; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; width: 100%; }
@@ -91,6 +91,7 @@
   }
   .thumb.land { aspect-ratio: 16 / 10; }
   .thumb.vid { aspect-ratio: 16 / 9; overflow: hidden; }
+  .thumb.vid video { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
   .thumb.vid img, .thumb.vid iframe { width: 100%; height: 100%; object-fit: cover; display: block; border: 0; }
   .thumb.vid::after {
     content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-35%, -50%);
@@ -116,6 +117,44 @@
   .episode h3 { font-size: 1.4rem; font-weight: 800; }
   .episode p { color: var(--muted); margin-bottom: 1rem; max-width: none; }
   audio { width: 100%; }
+
+  /* Podcast player: round ink play button, thick progress bar, lemon accents */
+  .player { display: flex; align-items: center; gap: 1rem; margin-top: .6rem; }
+  .player audio { display: none; }
+  .pl-play {
+    flex: none; width: 64px; height: 64px; border-radius: 50%; border: 0; cursor: pointer;
+    background: var(--ink); color: var(--paper); display: grid; place-items: center;
+    transition: background .15s, color .15s, transform .15s;
+  }
+  .pl-play:hover { background: var(--lemon); color: #141414; transform: scale(1.06); }
+  .pl-play svg { width: 26px; height: 26px; grid-area: 1 / 1; }
+  .pl-play .ic-pause, .player.playing .pl-play .ic-play { display: none; }
+  .player.playing .pl-play .ic-pause { display: block; }
+  .pl-main { flex: 1; min-width: 0; }
+  .pl-bar {
+    -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 12px; margin: 0;
+    border-radius: 999px; cursor: pointer; background: linear-gradient(to right, var(--ink) var(--p, 0%), var(--line) var(--p, 0%));
+  }
+  .pl-bar::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--lemon); border: 3px solid var(--ink); transition: transform .15s;
+  }
+  .pl-bar::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--lemon); border: 3px solid var(--ink); }
+  .pl-bar::-moz-range-track { background: transparent; }
+  .pl-bar:hover::-webkit-slider-thumb { transform: scale(1.2); }
+  .pl-times {
+    display: flex; justify-content: space-between; margin-top: .4rem;
+    font-weight: 800; font-stretch: 75%; font-size: 1rem; font-variant-numeric: tabular-nums; color: var(--muted);
+  }
+  .pl-now { color: var(--ink); }
+  .pl-skip, .pl-speed {
+    flex: none; font: inherit; font-weight: 800; font-stretch: 75%; font-size: 1rem; line-height: 1;
+    color: inherit; background: none; border: 2px solid var(--ink); border-radius: 999px;
+    padding: .45rem .75rem; cursor: pointer; transition: background .15s, color .15s;
+  }
+  .pl-skip:hover, .pl-speed:hover { background: var(--ink); color: var(--paper); }
+  .pl-speed { min-width: 3.6rem; }
+  @media (max-width: 560px) { .pl-skip { display: none; } .pl-play { width: 54px; height: 54px; } }
 
   /* Writing dropdowns (full width) */
   .entries { width: 100%; margin-top: 1.5rem; }
@@ -148,7 +187,15 @@
   /* About */
   .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 3rem; align-items: start; }
   @media (max-width: 760px) { .about { grid-template-columns: 1fr; } }
-  .portrait { aspect-ratio: 3 / 4; width: 100%; object-fit: cover; background: #cfd3da; display: block; }
+  .portrait { width: 100%; height: auto; background: #cfd3da; display: block; }   /* shown uncropped */
+  /* Instagram / LinkedIn / VSCO buttons under the About photo */
+  .socials { display: flex; gap: .8rem; margin-top: 1rem; }
+  .soc-link {
+    width: 48px; height: 48px; border: 2px solid var(--ink); border-radius: 50%;
+    display: grid; place-items: center; color: var(--ink); transition: background .15s, color .15s, transform .15s;
+  }
+  .soc-link svg { width: 24px; height: 24px; }
+  .soc-link:hover, .soc-link:focus-visible { background: var(--ink); color: var(--lemon); transform: translateY(-2px); }
   .about p { max-width: 58ch; margin-bottom: 1.1rem; }
   .about h2 { font-size: 1.1rem; font-weight: 800; margin: 2rem 0 .5rem; }
   .about ul { list-style: none; }
@@ -161,14 +208,15 @@
   dialog::backdrop { background: rgba(0, 0, 0, .55); }
   dialog .bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: .6rem; }
   dialog h2 { font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 800; line-height: 1.1; }
-  dialog .lb-meta { color: var(--muted); max-width: 70ch; margin-bottom: 1.4rem; white-space: pre-line; }
+  dialog .lb-meta { color: var(--muted); max-width: none; margin-bottom: 1.4rem; white-space: pre-line; }
   dialog .close { border: 2px solid var(--ink); background: none; color: inherit; font: inherit; font-weight: 700; padding: .4rem 1rem; cursor: pointer; }
   dialog .close:hover { background: var(--ink); color: var(--paper); }
-  dialog .grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
-  dialog .thumb { margin-bottom: 0; aspect-ratio: 4 / 5; }
-  /* galleries marked whole: true (e.g. slides) show each image uncropped, in wider columns */
-  dialog .grid.whole { grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); align-items: start; }
-  dialog .grid.whole .thumb { aspect-ratio: auto; height: auto; object-fit: contain; }
+  /* Gallery popup: every image keeps its own proportions (no cropping), stacked in columns */
+  dialog .grid { display: block; columns: 3 280px; column-gap: 1rem; }
+  dialog .grid > * { display: block; width: 100%; break-inside: avoid; margin: 0 0 1rem; }
+  dialog .thumb { margin-bottom: 0; aspect-ratio: auto; height: auto; object-fit: contain; }
+  /* galleries marked whole: true (e.g. slides) use fewer, wider columns */
+  dialog .grid.whole { columns: 2 420px; }
 
   footer {
     display: flex; flex-wrap: wrap; gap: 1.4rem; justify-content: space-between;
@@ -254,7 +302,20 @@
     <div class="episode">
       <h3>T</h3>
       <p>Quana discusses the structural issues educators faced during the COVID-19 pandemic with Mrs. Joy, a Black woman educator from Arkansas. Particular focus on: intersectionality and invisible labor, essential workers' rights and teacher unions, local politics during the pandemic, health/disability, and why educators are now leaving the field. Created for EDUC 238: Education in Uncertainty, taught by Dr. Orelia Johnathan from the Harvard Graduate School of Education. </p>
-      <audio controls preload="none" src="images/podcast/podcast-01.mp3"></audio>
+      <div class="player">
+        <audio preload="metadata" src="images/podcast/podcast-01.mp3"></audio>
+        <button class="pl-play" type="button" aria-label="Play">
+          <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>
+          <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z" fill="currentColor"/></svg>
+        </button>
+        <button class="pl-skip" type="button" data-skip="-15" aria-label="Back 15 seconds">−15</button>
+        <div class="pl-main">
+          <input class="pl-bar" type="range" min="0" max="1000" step="1" value="0" aria-label="Seek">
+          <div class="pl-times"><span class="pl-now">0:00</span><span class="pl-dur">--:--</span></div>
+        </div>
+        <button class="pl-skip" type="button" data-skip="15" aria-label="Forward 15 seconds">+15</button>
+        <button class="pl-speed" type="button" aria-label="Playback speed">1×</button>
+      </div>
     </div>
   </section>
 
@@ -262,15 +323,15 @@
   <section class="view" id="dance" aria-label="Dance">
     <h1>Dance</h1>
     <div class="feature">
-      <img class="thumb land" id="dance-feature-img" alt="Placeholder image for featured performance">
+      <span class="thumb vid embed"><iframe id="dance-feature" title="Spotlight 2023: Wellesley College FreeStyle: Risky Busine$$" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></span>
       <div>
         <p class="small">Featured performance</p>
-        <h2>JAM ON IT 2026: Wellesley Freestyle</h2>
-        <p>Performed at Freestyle's own semesterly show in the spring of 2026. I served as the team's Co-President and primary coordinator in my senior year, after being an active member throughout college.</p>
+        <h2>Spotlight 2023: Risky Busine$$, Wellesley Freestyle</h2>
+        <p>Performed with Wellesley Freestyle at Spotlight 2023. I was an active member of Freestyle throughout college, and served as the team's Co-President and primary coordinator in my senior year.</p>
       </div>
     </div>
-    <h2 class="sub">Performances and rehearsals</h2>
-    <p class="lede">Replace each tile with a video embed.</p>
+    <h2 class="sub">Performances and workshops</h2>
+    <p class="lede">Showcase and workshop videos with Wellesley Asian Dance Organization (WADO).</p>
     <div class="grid wide" id="grid-dance"></div>
   </section>
 
@@ -287,7 +348,20 @@
   <section class="view" id="about" aria-label="About">
     <h1>About</h1>
     <div class="about">
-      <img class="portrait" id="portrait-img" alt="Portrait of Quana Cannon" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='800'><rect width='600' height='800' fill='%23cfd3da'/></svg>">
+      <div class="about-photo">
+        <img class="portrait" id="portrait-img" alt="Portrait of Quana Cannon" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='800'><rect width='600' height='800' fill='%23cfd3da'/></svg>">
+        <div class="socials" aria-label="Find me online">
+          <a class="soc-link" href="https://www.instagram.com/puddos" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></svg>
+          </a>
+          <a class="soc-link" href="https://www.linkedin.com/in/quanacannon" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5v6M8 7.6v.1M11.5 16.5v-6M11.5 13c0-1.6 1-2.6 2.4-2.6s2.1 1 2.1 2.6v3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </a>
+          <a class="soc-link" href="https://vsco.co/qqqqqqqqqccccq/gallery" target="_blank" rel="noopener" aria-label="VSCO" title="VSCO">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.5v5.5M12 15v5.5M3.5 12H9M15 12h5.5M6 6l3.9 3.9M14.1 14.1L18 18M18 6l-3.9 3.9M9.9 14.1L6 18" stroke="currentColor" stroke-width="1.4"/></svg>
+          </a>
+        </div>
+      </div>
       <div>
         <p>Hi! I'm Quana, an artist and educator with roots in climate activism.  </p>
         <p>I am an interdisciplinary artist who works between painting, drawing, sculpture, and photography to explore motifs of intimacy, loss, and natural regeneration. My creative impulse is a process and pursuit of love – an act of devotion to capture fleeting moments of life and its tenderness.</p>
@@ -325,7 +399,7 @@
   <span>© <span id="yr"></span> Quana Cannon</span>
   <span class="social">
     <a href="https://www.instagram.com/puddos" rel="noopener">Instagram</a>
-    <a href="https://www.linkedin.com/quanacannon" rel="noopener">LinkedIn</a>
+    <a href="https://www.linkedin.com/in/quanacannon" rel="noopener">LinkedIn</a>
   </span>
 </footer>
 
@@ -370,7 +444,8 @@
   var SITE = {
 
     portrait: 'images/about/profile photo/headshot.jpg',   // About page photo
-    danceFeature: '',    // Dance page featured performance image
+    // Dance page featured performance: YouTube embed link (?start= is the start time in seconds; 367 = 6:07)
+    danceFeature: 'https://www.youtube.com/embed/fVgK0AQfrzk?start=367',
 
     /* ---------- FINE ART (folders 1–12) ---------- */
     'fine-art': [
@@ -387,7 +462,7 @@
       // 2
       { title: 'Commissioned Digital Portraits', meta: 'Procreate, digital illustration',
         cover: FA + '2 digital portraits/digital-portraits-01.jpg',
-        images: L(FA + '2 digital portraits', ['digital-portraits-01.jpg', 'digital-portraits-02.jpg', 'digital-portraits-03.jpg', 'digital-portraits-04.jpg', 'digital-portraits-05.jpg', 'digital-portraits-06.jpg', 'digital-portraits-07.png', 'digital-portraits-08.jpg', 'digital-portraits-09.jpg', 'digital-portraits-10.jpg']),
+        images: L(FA + '2 digital portraits', ['digital-portraits-01.jpg', 'digital-portraits-02.jpg', 'digital-portraits-03.jpg', 'digital-portraits-04.jpg', 'digital-portraits-05.jpg', 'digital-portraits-06.jpg', 'digital-portraits-07.png', 'digital-portraits-08.jpg']),
         text: 'I excel at using Procreate! I enjoy creating illustrations on my iPad and have a passion for capturing life through portraiture.' },
 
       // 3
@@ -404,14 +479,14 @@
       // 5
       { title: 'Fanart!', meta: 'Procreate, digital illustration and fanart',
         cover: FA + '5 fanart!/fanart-01.jpg',
-        images: L(FA + '5 fanart!', ['fanart-01.jpg', 'fanart-02.jpg', 'fanart-03.jpg', 'fanart-04.jpg', 'fanart-05.jpg', 'fanart-06.jpg', 'fanart-07.jpg', 'fanart-08.jpg', 'fanart-09.jpg', 'fanart-10.jpg', 'fanart-11.jpg', 'fanart-12.jpg', 'fanart-13.jpg', 'fanart-14.jpg', 'fanart-15.jpg', 'fanart-16.jpg', 'fanart-17.jpg', 'fanart-18.jpg', 'fanart-19.jpg', 'fanart-20.jpg', 'fanart-21.jpg', 'fanart-22.jpg', 'fanart-23.jpg', 'fanart-24.jpg', 'fanart-25.jpg'])
+        images: L(FA + '5 fanart!', ['fanart-01.jpg', 'fanart-02.jpg', 'fanart-03.jpg', 'fanart-04.jpg', 'fanart-05.jpg', 'fanart-06.jpg', 'fanart-07.jpg', 'fanart-08.jpg', 'fanart-09.jpg', 'fanart-10.jpg', 'fanart-11.jpg', 'fanart-12.jpg', 'fanart-13.jpg', 'fanart-14.jpg', 'fanart-15.jpg', 'fanart-16.jpg', 'fanart-17.jpg', 'fanart-18.jpg', 'fanart-19.jpg', 'fanart-20.jpg'])
           .concat(L(FA + '5 fanart!/easter egg', ['easter-egg-01.jpg', 'easter-egg-02.jpg', 'easter-egg-03.jpg'])),
         text: 'For the artworks that are celebrity portraits, I do not claim rights to the references or likenesses, and am not using my works for commercial use. These paintings are displayed to show my familiarity with digital art and skill in illustration.' },
 
       // 6
       { title: 'Oil Studies', meta: 'Oil Painting From Life · ARTS 218, Fall 2025',
         cover: FA + '6 oil studies/oil-studies-01.jpg',
-        images: L(FA + '6 oil studies', ['oil-studies-01.jpg', 'oil-studies-02.jpg', 'oil-studies-03.jpg', 'oil-studies-04.jpg', 'oil-studies-05.jpg', 'oil-studies-06.jpg', 'oil-studies-07.jpg', 'oil-studies-08.jpg', 'oil-studies-09.jpg', 'oil-studies-10.jpg', 'oil-studies-11.jpg', 'oil-studies-12.jpg', 'oil-studies-13.jpg', 'oil-studies-14.jpg', 'oil-studies-15.jpg', 'oil-studies-16.jpg', 'oil-studies-17.jpg']),
+        images: L(FA + '6 oil studies', ['oil-studies-01.jpg', 'oil-studies-02.jpg', 'oil-studies-03.jpg', 'oil-studies-04.jpg', 'oil-studies-05.jpg', 'oil-studies-06.jpg', 'oil-studies-07.jpg', 'oil-studies-08.jpg', 'oil-studies-09.jpg']),
         text: 'Coursework with Professor Genevieve Cohn.\nAssignment 1, Value Studies: 8 step value scale, 3 value study (still life), closed grisailles study (still life), direct application.\nAssignment 2, Eggs: introducing a limited color palette with value, a self-designed still life setup, and an open grisailles painting of a constructed paper sculpture built up in layers of glaze.\nAssignment 3, Master Copy and Introducing Color: master copy of Two Pears (1990) by Euan Uglow.\nAssignment 3.5, Response Painting: portrait of a paper sculpture of Mr. Elf (my recurring childhood character).' },
 
       // 7
@@ -422,7 +497,7 @@
       // 8
       { title: 'Visual Journals', meta: 'Sketchbooks, 2022–2025',
         cover: FA + '8 visual journals/journal 2/journal-2-01.jpg',
-        images: L(FA + '8 visual journals', ['visual-journals-01.jpg', 'visual-journals-02.jpg'])
+        images: L(FA + '8 visual journals', ['visual-journals-01.jpg'])
           .concat(L(FA + '8 visual journals/journal 2', ['journal-2-01.jpg', 'journal-2-02.jpg', 'journal-2-03.jpg', 'journal-2-04.jpg', 'journal-2-05.jpg', 'journal-2-06.jpg']))
           .concat(L(FA + '8 visual journals/journal 3', ['journal-3-01.jpg', 'journal-3-02.jpg', 'journal-3-03.jpg', 'journal-3-04.jpg', 'journal-3-05.jpg', 'journal-3-06.jpg', 'journal-3-07.jpg', 'journal-3-08.jpg'])),
         text: 'Journal #2: 2022–2023. Journal #3: 2024–2025. Journal #4: May–August 2025. Journal #5: August–December 2025.\nJune–August 2024 in Xishuangbanna, Yunnan, China: a portrait of the hairy caterpillars that crawled onto my notebook and the tropical plant beside my bench, and a portrait of the lychee tree behind the house where I lived from ~2007–2009 on the Xishuangbanna Tropical Botanical Garden campus. The house has now been demolished, but the tree remains.' },
@@ -434,7 +509,7 @@
       // 10
       { title: 'AP Studio Art', meta: 'Medium, year',
         cover: FA + '10 AP Studio Art/ap-studio-art-01.jpg',
-        images: L(FA + '10 AP Studio Art', ['ap-studio-art-01.jpg', 'ap-studio-art-02.jpg', 'ap-studio-art-03.jpg', 'ap-studio-art-04.jpg', 'ap-studio-art-05.jpg']), text: '' },
+        images: L(FA + '10 AP Studio Art', ['ap-studio-art-01.jpg', 'ap-studio-art-02.jpg', 'ap-studio-art-03.jpg', 'ap-studio-art-04.jpg']), text: '' },
 
       // 11
       { title: 'Early Works', meta: 'Medium, 2019–2023',
@@ -498,34 +573,46 @@
       { title: 'Experiments', meta: 'Client or concept, year',
         cover: DP + '9 experiments/experiments-01.png', images: L(DP + '9 experiments', ['experiments-01.png']), text: '' },
 
-      // 10 (folder still empty), 11
-      { title: 'Sewing',  meta: 'Material design, year',   cover: '', images: ['', '', ''], text: '' },
+      // 11
       { title: 'Posters', meta: 'Event posters · Wellesley Freestyle, Wellesley Asian Alliance',
         cover: DP + '11 posters/posters-01.jpg', images: L(DP + '11 posters', ['posters-01.jpg', 'posters-02.jpg']), text: '' }
     ],
 
-    /* ---------- CERAMICS (each opens its own page) ---------- */
+    /* ---------- CERAMICS (folders 1–10, then "many other…"; tiles open the gallery popup) ---------- */
     'ceramics': [
-      { title: 'Excavate!',       meta: 'Clay body, glaze, year', cover: PT + 'excavate!/excavate-01.jpg',
-        images: L(PT + 'excavate!', ['excavate-01.jpg', 'excavate-02.jpg', 'excavate-03.jpg', 'excavate-04.jpg', 'excavate-05.jpg']), text: '' },
-      { title: 'Grapefruit',      meta: 'Clay body, glaze, year', cover: PT + 'grapefruit/grapefruit-01.jpg',
-        images: L(PT + 'grapefruit', ['grapefruit-01.jpg', 'grapefruit-02.jpg', 'grapefruit-03.jpg', 'grapefruit-04.jpg']), text: '' },
-      { title: 'Seagrass',        meta: 'White stoneware clay, assorted glazes, 2023', cover: PT + 'seagrass/seagrass-01.jpg',
-        images: L(PT + 'seagrass', ['seagrass-01.jpg']), text: '' },
-      { title: 'Stout Mug',       meta: 'Clay body, glaze, year', cover: PT + 'stout mug/stout-mug-01.jpg',
-        images: L(PT + 'stout mug', ['stout-mug-01.jpg']), text: '' },
-      { title: 'Tall-Neck Bowl',  meta: 'Clay body, glaze, year', cover: PT + 'tall-neck bowl/tall-neck-bowl-01.jpg',
-        images: L(PT + 'tall-neck bowl', ['tall-neck-bowl-01.jpg']), text: '' },
-      { title: 'Teacup',          meta: 'Clay body, glaze, year', cover: PT + 'teacup/teacup-01.jpg',
-        images: L(PT + 'teacup', ['teacup-01.jpg']), text: '' },
-      { title: 'Unfired Vessel 1', meta: 'Unfired stoneware, year', cover: PT + 'unfired vessel 1/unfired-vessel-1-01.jpg',
-        images: L(PT + 'unfired vessel 1', ['unfired-vessel-1-01.jpg']), text: '' },
-      { title: 'Unfired Vessel 2', meta: 'Unfired stoneware, year', cover: PT + 'unfired vessel 2/unfired-vessel-2-01.jpg',
-        images: L(PT + 'unfired vessel 2', ['unfired-vessel-2-01.jpg']), text: '' },
-      { title: 'Vortex',          meta: 'Clay body, glaze, year', cover: PT + 'vortex/vortex-01.jpg',
-        images: L(PT + 'vortex', ['vortex-01.jpg', 'vortex-02.jpg']), text: '' },
-      { title: 'Windy',           meta: 'Clay body, glaze, year', cover: PT + 'windy/windy-01.jpg',
-        images: L(PT + 'windy', ['windy-01.jpg']), text: '' },
+      // 1
+      { title: 'Ten Days in 景德镇', meta: 'Jingdezhen, China', cover: PT + '1 ten days in 景德镇/ten-days-in-jingdezhen-01.jpg',
+        images: L(PT + '1 ten days in 景德镇', ['ten-days-in-jingdezhen-01.jpg', 'ten-days-in-jingdezhen-02.jpg', 'ten-days-in-jingdezhen-03.jpg', 'ten-days-in-jingdezhen-04.jpg', 'ten-days-in-jingdezhen-05.jpg', 'ten-days-in-jingdezhen-06.jpg', 'ten-days-in-jingdezhen-07.jpg',
+                 'ten-days-in-jingdezhen-08.jpg', 'ten-days-in-jingdezhen-09.jpg', 'ten-days-in-jingdezhen-10.jpg', 'ten-days-in-jingdezhen-11.jpg', 'ten-days-in-jingdezhen-12.jpg', 'ten-days-in-jingdezhen-13.jpg']), text: '' },
+      // 2
+      { title: 'Excavate!',       meta: 'Clay body, glaze, year', cover: PT + '2 excavate!/excavate-01.jpg',
+        images: L(PT + '2 excavate!', ['excavate-01.jpg', 'excavate-02.jpg', 'excavate-03.jpg', 'excavate-04.jpg', 'excavate-05.jpg']), text: '' },
+      // 3
+      { title: 'Seagrass',        meta: 'White stoneware clay, assorted glazes, 2023', cover: PT + '3 seagrass/seagrass-01.jpg',
+        images: L(PT + '3 seagrass', ['seagrass-01.jpg']), text: '' },
+      // 4 (two folders are numbered 4: grapefruit, then windy)
+      { title: 'Grapefruit',      meta: 'Clay body, glaze, year', cover: PT + '4 grapefruit/grapefruit-01.jpg',
+        images: L(PT + '4 grapefruit', ['grapefruit-01.jpg', 'grapefruit-02.jpg', 'grapefruit-03.jpg', 'grapefruit-04.jpg']), text: '' },
+      { title: 'Windy',           meta: 'Clay body, glaze, year', cover: PT + '4 windy/windy-01.jpg',
+        images: L(PT + '4 windy', ['windy-01.jpg']), text: '' },
+      // 5
+      { title: 'Stout Mug',       meta: 'Clay body, glaze, year', cover: PT + '5 stout mug/stout-mug-01.jpg',
+        images: L(PT + '5 stout mug', ['stout-mug-01.jpg']), text: '' },
+      // 6
+      { title: 'Vortex',          meta: 'Clay body, glaze, year', cover: PT + '6 vortex/vortex-01.jpg',
+        images: L(PT + '6 vortex', ['vortex-01.jpg', 'vortex-02.jpg']), text: '' },
+      // 7
+      { title: 'Teacup',          meta: 'Clay body, glaze, year', cover: PT + '7 teacup/teacup-01.jpg',
+        images: L(PT + '7 teacup', ['teacup-01.jpg']), text: '' },
+      // 8
+      { title: 'Tall-Neck Bowl',  meta: 'Clay body, glaze, year', cover: PT + '8 tall-neck bowl/tall-neck-bowl-01.jpg',
+        images: L(PT + '8 tall-neck bowl', ['tall-neck-bowl-01.jpg']), text: '' },
+      // 9
+      { title: 'Unfired Vessel 1', meta: 'Unfired stoneware, year', cover: PT + '9 unfired vessel 1/unfired-vessel-1-01.jpg',
+        images: L(PT + '9 unfired vessel 1', ['unfired-vessel-1-01.jpg']), text: '' },
+      // 10
+      { title: 'Unfired Vessel 2', meta: 'Unfired stoneware, year', cover: PT + '10 unfired vessel 2/unfired-vessel-2-01.jpg',
+        images: L(PT + '10 unfired vessel 2', ['unfired-vessel-2-01.jpg']), text: '' },
       { title: 'Many Other Unphotographed Works...', meta: 'Clay body, glaze, year', cover: PT + 'many other unphotographed works.../many-other-unphotographed-works-01.jpg',
         images: L(PT + 'many other unphotographed works...', ['many-other-unphotographed-works-01.jpg']), text: '' }
     ],
@@ -560,22 +647,19 @@
       { title: 'Video title three', meta: 'Year, venue', thumb: '' }
     ],
 
-    /* ---------- DANCE FILMS AND REHEARSAL FOOTAGE (4) ---------- */
+    /* ---------- DANCE VIDEOS (embed: a YouTube embed link; file: a video in images/dance/videos) ---------- */
     'dance': [
-      { title: 'Dance film one',    meta: 'Year, collaborators', thumb: '' },
-      { title: 'Dance film two',    meta: 'Year, collaborators', thumb: '' },
-      { title: 'Dance film three',  meta: 'Year, collaborators', thumb: '' },
-      { title: 'Rehearsal footage', meta: 'Year, collaborators', thumb: '' }
+      { title: 'WADO Showcase 2026: Level Up, FaSHioN (CORTIS)', meta: 'Wellesley Asian Dance Organization, 2026',
+        thumb: '', embed: 'https://www.youtube.com/embed/Cr32gZuhlR4' },
+      // video files from images/dance/videos (play on the page)
+      { title: 'Dance video', meta: 'October 2025', thumb: '', file: 'images/dance/videos/dance-01.mp4' },
+      { title: 'Dance video', meta: 'April 2025', thumb: '', file: 'images/dance/videos/dance-02.mp4' },
+      { title: 'LEFT RIGHT (XG): WADO one-time workshop', meta: 'Wellesley Asian Dance Organization, February 2025',
+        thumb: '', embed: 'https://www.youtube.com/embed/cYiZFEX0Jfo' }
     ],
 
     /* ---------- WRITING (dropdowns, small round icons) ---------- */
     'writing': [
-      { title: 'Chicago Archaeopteryx', meta: 'The Field Museum - exhibition label update - 2025', icon: 'images/writing/chicago archaeopteryx/chicago-archaeopteryx-01.webp' },
-      { title: 'Down to My Fingertips', meta: 'Jewett Arts Gallery - artist statement - 2026', icon: 'images/writing/down to my fingertips/down-to-my-fingertips-01.jpg',
-        body: '<p>Down To My Fingertips indulges in the ache and longing of known impermanence, while offering a space to memorialize what we hold dear. The project consists of a series of oil paintings paired with raw, unfired clay vessels. Each painting serves as a representation and immortalization of its fragile, yet infinitely regenerative, ceramic counterpart. In some iterations, I invited loved ones to take my place at the pottery wheel, and painted both the creator and their creation. Traces of human touch are embedded within the physicality of the works – in the exertion of force and energy onto the clay, and in the movement of decisive, active brushstrokes. As such, they serve as a manifestation of cumulative lived histories, invested time and care, and my own intimate relationships. I am drawn to unfired stoneware clay for its unforgiving, humbling fragility, its forgiving, hopeful, and cyclical ability to return to wet earth, as well as its lack of commodifiable utility. Through oil painting, I cling onto hopes of preserving my mortal subject’s identity through abstracted, essentialized portraits, acknowledging the history of portraiture as a means of solidifying legitimacy and legacy.</p>' +
-              '<p>This body of work ultimately centers my first serious experiences with grief, death, and acceptance after losing both my childhood best friend and a family member within the same month last year. I ruminate on unpredictability, fragmented memories, and ephemerality through a process of obscuring and representing subjects I know intimately. At the heart of my vibrant color palettes and humble clay forms, I grapple with what is kept, negotiated, and left behind when one experiences loss.</p>' +
-              '<p><a href="https://sites.google.com/wellesley.edu/art-dept-exhibitions/exhibitions/tender-instincts" rel="noopener">2026 Senior Exhibition landing page</a></p>' },
-      { title: 'Evolving Practices: Imagination in Youth Environmental Education', meta: 'Thomas J. Watson Traveling Fellowship - finalist statement of purpose - 2025', icon: 'images/writing/evolving practices/evolving-practices-01.png' },
       { title: 'Tiger Charms', meta: 'Taiwan National History Museum - bilingual gift store item labels - 2024 ', icon: 'images/writing/tiger charms/tiger-charms-03.png',
         body: '<p>My recent internship placement at StoryStudio Taiwan tasked me with writing the English item descriptions for two new products in the National Museum of Taiwan History&rsquo;s gift shop. To make the information more accessible to foreigners (myself included) in the English version, additional research was necessary to fill in gaps of cultural and historical understanding.</p>' +
 
@@ -589,7 +673,13 @@
               '<div class="pics"><img src="images/writing/tiger charms/tiger-charms-01.png" alt="Silver Military Medal patch keychain, image 1" loading="lazy"><img src="images/writing/tiger charms/tiger-charms-02.png" alt="Silver Military Medal patch keychain, image 2" loading="lazy"></div>' +
               '<p lang="zh-Hant">&#21830;&#21697;&#21517;&#31281;&#65306;&#21475;&#34955;&#21338;&#29289;&#39208;&#31934;&#36984;&mdash;&mdash;&#63955;&#63799;&#25552;&#30563;&#36062;&#29260;&#24067;&#31456;&#21514;&#39166;<br>&#21830;&#21697;&#20171;&#32057;&#65306;&#26412;&#27454;&#21514;&#39166;&#20197;&#12296;&#38520;&#36335;&#25552;&#30563;&#26519;&#25991;&#23519;&#36062;&#29992;&#20845;&#37666;&#37504;&#29260;&#12297;&#28858;&#21407;&#22411;&#65292;&#35211;&#35657;&#38695;&#23792;&#26519;&#23478;&#23559;&#38936;&#26519;&#25991;&#23519;&#30340;&#36637;&#29004;&#25136;&#32318;&#65292;&#36889;&#26522;&#37504;&#29260;&#25512;&#28204;&#26159;&#20182;&#28310;&#20633;&#25480;&#20104;&#26377;&#21151;&#22763;&#20853;&#30340;&#29518;&#36062;&#12290;&#37504;&#29260;&#21576;&#30462;&#24418;&#65292;&#27491;&#38754;&#38613;&#21051;&#12300;&#38520;&#25552;&#30563;&#36557;&#38272;&#26519;&#12301;&#12289;&#12300;&#36062;&#12301;&#23383;&#65292;&#21608;&#22285;&#39166;&#20197;&#36899;&#29664;&#32011;&#65292;&#24037;&#34269;&#31934;&#28251;&#65292;&#20860;&#20855;&#35037;&#39166;&#24615;&#33287;&#27511;&#21490;&#24847;&#28085;&#12290;</p>' +
               '<p>This keychain is modeled after the museum&rsquo;s &ldquo;Six-Coin Silver Medal&rdquo;, which commemorates the extensive military achievements of Lin Wen-Cha, a mid-19th century Taiwanese war hero from the historic Wufeng Lin family. After winning key victories against the Taiping army and suppressing the Dai Chao-chun rebellion, it is believed that Lin Wen-Cha awarded this medal to soldiers who demonstrated exceptional merit.</p>' +
-              '<p>The medal, crafted in the shape of a shield, features an engraving of the character &ldquo;&#36062;&rdquo; (Award) and the inscription &ldquo;&#20845;&#37666;&rdquo; (Six Coins) surrounded by a decorative beaded pattern. Originally forged in silver with precise hammering techniques, this symbol of Taiwan&rsquo;s history and craftsmanship is now available in the form of a neatly embroidered patch keychain. It comes with a metal keychain clasp for immediate use.</p>' }
+              '<p>The medal, crafted in the shape of a shield, features an engraving of the character &ldquo;&#36062;&rdquo; (Award) and the inscription &ldquo;&#20845;&#37666;&rdquo; (Six Coins) surrounded by a decorative beaded pattern. Originally forged in silver with precise hammering techniques, this symbol of Taiwan&rsquo;s history and craftsmanship is now available in the form of a neatly embroidered patch keychain. It comes with a metal keychain clasp for immediate use.</p>' },
+      { title: 'Down to My Fingertips', meta: 'Jewett Arts Gallery - artist statement - 2026', icon: 'images/writing/down to my fingertips/down-to-my-fingertips-01.jpg',
+        body: '<p>Down To My Fingertips indulges in the ache and longing of known impermanence, while offering a space to memorialize what we hold dear. The project consists of a series of oil paintings paired with raw, unfired clay vessels. Each painting serves as a representation and immortalization of its fragile, yet infinitely regenerative, ceramic counterpart. In some iterations, I invited loved ones to take my place at the pottery wheel, and painted both the creator and their creation. Traces of human touch are embedded within the physicality of the works – in the exertion of force and energy onto the clay, and in the movement of decisive, active brushstrokes. As such, they serve as a manifestation of cumulative lived histories, invested time and care, and my own intimate relationships. I am drawn to unfired stoneware clay for its unforgiving, humbling fragility, its forgiving, hopeful, and cyclical ability to return to wet earth, as well as its lack of commodifiable utility. Through oil painting, I cling onto hopes of preserving my mortal subject’s identity through abstracted, essentialized portraits, acknowledging the history of portraiture as a means of solidifying legitimacy and legacy.</p>' +
+              '<p>This body of work ultimately centers my first serious experiences with grief, death, and acceptance after losing both my childhood best friend and a family member within the same month last year. I ruminate on unpredictability, fragmented memories, and ephemerality through a process of obscuring and representing subjects I know intimately. At the heart of my vibrant color palettes and humble clay forms, I grapple with what is kept, negotiated, and left behind when one experiences loss.</p>' +
+              '<p><a href="https://sites.google.com/wellesley.edu/art-dept-exhibitions/exhibitions/tender-instincts" rel="noopener">2026 Senior Exhibition landing page</a></p>' },
+      { title: 'Evolving Practices: Imagination in Youth Environmental Education', meta: 'Thomas J. Watson Traveling Fellowship - finalist statement of purpose - 2025', icon: 'images/writing/evolving practices/evolving-practices-01.png' },
+      { title: 'Chicago Archaeopteryx', meta: 'The Field Museum - exhibition label update - 2025', icon: 'images/writing/chicago archaeopteryx/chicago-archaeopteryx-01.webp' }
     ]
   };
 
@@ -628,12 +718,14 @@
       v.innerHTML = '<video class="thumb" src="' + esc(o.path) + '" controls muted loop playsinline preload="metadata" style="object-fit:cover;background:#000"></video>';
       return v;
     }
-    var el = document.createElement(o.embed ? 'div' : (o.href ? 'a' : 'button'));
+    var el = document.createElement(o.embed || o.file ? 'div' : (o.href ? 'a' : 'button'));
     el.className = 'work';
-    if (o.href) el.href = o.href; else if (!o.embed) el.type = 'button';
+    if (o.href) el.href = o.href; else if (!o.embed && !o.file) el.type = 'button';
     var alt = o.path ? esc(o.title || 'Image') : 'Placeholder image' + (o.title ? ': ' + esc(o.title) : '');
     var media;
-    if (o.kind === 'vid' && o.embed) {
+    if (o.kind === 'vid' && o.file) {   // a video file from the images folder
+      media = '<span class="thumb vid embed"><video src="' + esc(o.file) + '" controls playsinline preload="metadata"></video></span>';
+    } else if (o.kind === 'vid' && o.embed) {
       media = '<span class="thumb vid embed"><iframe src="' + esc(o.embed) + '" title="' + esc(o.title) + '" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe></span>';
     } else if (o.kind === 'vid') {
       media = '<span class="thumb vid"><img ' + imgAttrs(o.path, 1600, 900, o.tint, 'Video thumbnail') + ' alt="' + alt + '"></span>';
@@ -644,7 +736,7 @@
     return el;
   }
 
-  var DETAIL_KEYS = ['ceramics'];
+  var DETAIL_KEYS = [];   // no section uses separate detail pages any more (ceramics opens the popup)
   var LABELS = { 'ceramics': 'Ceramics' };
 
   // Covers of projects with several images flip through them like a slideshow
@@ -666,17 +758,7 @@
     }, (n % 6) * 350);  // stagger so the tiles don't all change at once
   }
 
-  // Ceramics: cards that still open a detail page
-  DETAIL_KEYS.forEach(function (key) {
-    var grid = document.getElementById('grid-' + key);
-    SITE[key].forEach(function (it, i) {
-      var t = tile({ title: it.title, meta: it.meta, path: it.cover, tint: tints[i % tints.length], href: '#' + key + '/' + (i + 1) });
-      grid.appendChild(t);
-      flipCover(t, it, i);
-    });
-  });
-
-  // Fine art, design, photography: tiles open a gallery popup
+  // Fine art, design, ceramics, photography: tiles open a gallery popup
   var dlg = document.getElementById('lightbox');
   function openSet(it, i) {
     document.getElementById('lb-title').textContent = it.title;
@@ -697,7 +779,7 @@
     dlg.showModal();
     dlg.scrollTop = 0;
   }
-  ['fine-art', 'design', 'photo'].forEach(function (key) {
+  ['fine-art', 'design', 'ceramics', 'photo'].forEach(function (key) {
     var grid = document.getElementById('grid-' + key);
     SITE[key].forEach(function (it, i) {
       var t = tile({ title: it.title, meta: it.meta, path: it.cover, tint: tints[i % tints.length] });
@@ -714,22 +796,54 @@
     document.getElementById('grid-video').appendChild(tile({ title: v.title, meta: v.meta, path: v.thumb, embed: v.embed, tint: tints[(i + 2) % tints.length], kind: 'vid' }));
   });
   SITE.dance.forEach(function (v, i) {
-    document.getElementById('grid-dance').appendChild(tile({ title: v.title, meta: v.meta, path: v.thumb, embed: v.embed, tint: tints[(i + 3) % tints.length], kind: 'vid' }));
+    document.getElementById('grid-dance').appendChild(tile({ title: v.title, meta: v.meta, path: v.thumb, embed: v.embed, file: v.file, tint: tints[(i + 3) % tints.length], kind: 'vid' }));
   });
 
-  // Dance featured performance image
-  (function () {
-    var f = document.getElementById('dance-feature-img');
-    f.setAttribute('data-ph', ph(1600, 1000, tints[5], 'Featured performance'));
-    f.onerror = function () { f.onerror = null; f.src = f.getAttribute('data-ph'); };
-    f.src = SITE.danceFeature || f.getAttribute('data-ph');
-  })();
+  // Podcast players: play/pause, seek bar, ±15 s, speed
+  function fmt(s) {
+    if (!isFinite(s)) return '--:--';
+    s = Math.floor(s); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (x < 10 ? '0' : '') + x;
+  }
+  document.querySelectorAll('.player').forEach(function (pl) {
+    var a = pl.querySelector('audio'), play = pl.querySelector('.pl-play'), bar = pl.querySelector('.pl-bar'),
+        now = pl.querySelector('.pl-now'), dur = pl.querySelector('.pl-dur'), speed = pl.querySelector('.pl-speed');
+    var speeds = [1, 1.25, 1.5, 2, 0.75], si = 0, dragging = false;
+    function paint() {
+      var p = a.duration ? a.currentTime / a.duration : 0;
+      if (!dragging) bar.value = Math.round(p * 1000);
+      bar.style.setProperty('--p', (bar.value / 10) + '%');
+      now.textContent = fmt(a.currentTime);
+    }
+    play.addEventListener('click', function () { if (a.paused) a.play(); else a.pause(); });
+    a.addEventListener('play', function () { pl.classList.add('playing'); play.setAttribute('aria-label', 'Pause'); });
+    a.addEventListener('pause', function () { pl.classList.remove('playing'); play.setAttribute('aria-label', 'Play'); });
+    a.addEventListener('loadedmetadata', function () { dur.textContent = fmt(a.duration); paint(); });
+    a.addEventListener('timeupdate', paint);
+    a.addEventListener('ended', function () { a.currentTime = 0; paint(); });
+    bar.addEventListener('input', function () {
+      dragging = true;
+      bar.style.setProperty('--p', (bar.value / 10) + '%');
+      if (a.duration) now.textContent = fmt(bar.value / 1000 * a.duration);
+    });
+    bar.addEventListener('change', function () { if (a.duration) a.currentTime = bar.value / 1000 * a.duration; dragging = false; paint(); });
+    pl.querySelectorAll('.pl-skip').forEach(function (b) {
+      b.addEventListener('click', function () {
+        a.currentTime = Math.max(0, Math.min((a.duration || 0), a.currentTime + (+b.dataset.skip))); paint();
+      });
+    });
+    speed.addEventListener('click', function () {
+      si = (si + 1) % speeds.length; a.playbackRate = speeds[si]; speed.textContent = speeds[si] + '×';
+    });
+  });
+
+  // Dance featured performance video
+  if (SITE.danceFeature) document.getElementById('dance-feature').src = SITE.danceFeature;
 
   // About portrait (keeps the grey placeholder in the HTML if left empty)
   if (SITE.portrait) {
     var pimg = document.getElementById('portrait-img');
     pimg.src = SITE.portrait;
-    pimg.style.objectPosition = '62% center';   // keeps the face centred in the tall frame
   }
 
   // Writing dropdowns with small round icon images
