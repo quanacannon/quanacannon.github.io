@@ -217,6 +217,22 @@
   dialog .thumb { margin-bottom: 0; aspect-ratio: auto; height: auto; object-fit: contain; }
   /* galleries marked whole: true (e.g. slides) use fewer, wider columns */
   dialog .grid.whole { columns: 2 420px; }
+  /* layout: 'rows' – left to right, row by row; images in a row share one height, nothing cropped */
+  dialog .grid.rows { display: flex; flex-wrap: wrap; gap: 1rem; columns: auto; }
+  dialog .grid.rows > * { width: auto; flex: 1 1 260px; margin: 0; }
+  dialog .grid.rows::after { content: ""; flex: 999 1 0; }
+  dialog .grid.rows .thumb { width: 100%; height: auto; }
+  /* sizes: {...} – each image shown at its own height (relative real-life size) */
+  dialog .grid.scaled { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.6rem; columns: auto; --u: 1px; }
+  dialog .grid.scaled > * { width: auto; max-width: 100%; margin: 0; }
+  dialog .grid.scaled .thumb { height: calc(var(--h, 300) * var(--u)); width: auto; max-width: 100%; }
+  @media (max-width: 900px) { dialog .grid.scaled { --u: .7px; } }
+  @media (max-width: 560px) { dialog .grid.scaled { --u: .45px; } }
+  /* sections: – a heading and text before each set of images */
+  dialog .grid.sectioned { display: block; columns: auto; }
+  dialog .grid.sectioned > .lb-section { margin: 0 0 2.4rem; }
+  dialog .lb-section h3 { font-size: 1.3rem; font-weight: 800; line-height: 1.2; }
+  dialog .lb-section p { color: var(--muted); margin: .2rem 0 .9rem; }
 
   footer {
     display: flex; flex-wrap: wrap; gap: 1.4rem; justify-content: space-between;
@@ -452,6 +468,7 @@
       // 1
       { title: 'Down To My Fingertips', meta: 'Oil on canvas and unfired stoneware · ARTS 317/318-H Senior Seminar, 2026',
         cover: FA + '1 down to my fingertips/down-to-my-fingertips-01.jpg',
+        layout: 'rows',   // images fill left to right, row by row, in number order
         // exhibition documentation (01–22), then process photos, then down-to-my-fingertips-23 at the bottom
         images: L(FA + '1 down to my fingertips', ['down-to-my-fingertips-01.jpg', 'down-to-my-fingertips-02.jpg', 'down-to-my-fingertips-03.jpg', 'down-to-my-fingertips-04.jpg', 'down-to-my-fingertips-05.jpg', 'down-to-my-fingertips-06.jpg', 'down-to-my-fingertips-07.jpg', 'down-to-my-fingertips-08.jpg', 'down-to-my-fingertips-09.jpg', 'down-to-my-fingertips-10.jpg', 'down-to-my-fingertips-11.jpg',
                  'down-to-my-fingertips-12.jpg', 'down-to-my-fingertips-13.jpg', 'down-to-my-fingertips-14.jpg', 'down-to-my-fingertips-15.jpg', 'down-to-my-fingertips-16.jpg', 'down-to-my-fingertips-17.jpg', 'down-to-my-fingertips-18.jpg', 'down-to-my-fingertips-19.jpg', 'down-to-my-fingertips-20.jpg', 'down-to-my-fingertips-21.jpg', 'down-to-my-fingertips-22.jpg'])
@@ -468,7 +485,29 @@
       // 3
       { title: 'Squeeze / Stretch', meta: 'Oil on canvas · ARTS 218 final project, 2025',
         cover: FA + '3 squeeze:stretch/squeeze-stretch-01.jpg',
-        images: L(FA + '3 squeeze:stretch', ['squeeze-stretch-01.jpg', 'squeeze-stretch-02.jpg', 'squeeze-stretch-03.jpg', 'squeeze-stretch-04.jpg', 'squeeze-stretch-05.jpg', 'squeeze-stretch-06.jpg', 'squeeze-stretch-07.jpg', 'squeeze-stretch-08.jpg', 'squeeze-stretch-09.jpg']),
+        // wall photo first, then the paintings from largest to smallest, then the progress photo (easel) last
+        images: L(FA + '3 squeeze:stretch', ['squeeze-stretch-01.jpg',
+                 'squeeze-stretch-03.jpg',    // yellow
+                 'squeeze-stretch-02.jpg',    // blue
+                 'squeeze-stretch-06.jpg',    // magenta
+                 'squeeze-stretch-08.jpg',    // masked portrait (size estimated)
+                 'squeeze-stretch-04.jpg',    // wide pink face
+                 'squeeze-stretch-07.jpg',    // small portrait in a hood
+                 'squeeze-stretch-09.jpg',    // split face
+                 'squeeze-stretch-05.jpg']),  // progress photo on the easel
+        // display height of each image (px on a desktop screen). Paintings are scaled to their real-life
+        // sizes relative to each other, measured from photo 01 where they hang together on the wall.
+        sizes: {
+          'squeeze-stretch-01.jpg': 520,   // photo of the wall
+          'squeeze-stretch-02.jpg': 252,   // blue
+          'squeeze-stretch-03.jpg': 520,   // yellow (largest canvas)
+          'squeeze-stretch-04.jpg': 172,   // wide pink face
+          'squeeze-stretch-05.jpg': 330,   // photo of the easel
+          'squeeze-stretch-06.jpg': 281,   // magenta
+          'squeeze-stretch-07.jpg': 207,   // small portrait in a hood
+          'squeeze-stretch-08.jpg': 230,   // masked portrait (not on the wall, so estimated)
+          'squeeze-stretch-09.jpg': 182    // split face
+        },
         text: 'Independent final project for Oil Painting From Life with Professor Genevieve Cohn. I decided to turn in the direction of self portraits to expand on and explore my understanding of both oil paint as a medium as well as my perception of self. Observing myself through a makeshift stacked-mirror-easel setup, I experimented with abstracted, realistic, and obstructed takes on the traditional self portrait.\n\nAfter experimenting, I began a series that married my love for portraiture with a newfound interest in abstraction, color intentionality, and experimentation. I imagined squeezing and stretching my face to fill the varying dimensions of each canvas, portraying different elements of identity in each embodied canvas. Two of the paintings involved a limited 3 color palette: the warm and cool toned paints of a specific color, along with a contrasting accent color (e.g. Ultramarine Blue, Cerulean Blue, & Alizarin Crimson).' },
 
       // 4
@@ -486,8 +525,27 @@
       // 6
       { title: 'Oil Studies', meta: 'Oil Painting From Life · ARTS 218, Fall 2025',
         cover: FA + '6 oil studies/oil-studies-01.jpg',
-        images: L(FA + '6 oil studies', ['oil-studies-01.jpg', 'oil-studies-02.jpg', 'oil-studies-03.jpg', 'oil-studies-04.jpg', 'oil-studies-05.jpg', 'oil-studies-06.jpg', 'oil-studies-07.jpg', 'oil-studies-08.jpg', 'oil-studies-09.jpg']),
-        text: 'Coursework with Professor Genevieve Cohn.\nAssignment 1, Value Studies: 8 step value scale, 3 value study (still life), closed grisailles study (still life), direct application.\nAssignment 2, Eggs: introducing a limited color palette with value, a self-designed still life setup, and an open grisailles painting of a constructed paper sculpture built up in layers of glaze.\nAssignment 3, Master Copy and Introducing Color: master copy of Two Pears (1990) by Euan Uglow.\nAssignment 3.5, Response Painting: portrait of a paper sculpture of Mr. Elf (my recurring childhood character).' },
+        text: 'Coursework with Professor Genevieve Cohn.',
+        // each section shows its heading and text, then its images
+        sections: [
+          { title: 'Assignment 1: Value Studies',
+            text: '8 step value scale, 3 value study (still life), and closed grisaille study (still life). Direct application.',
+            images: L(FA + '6 oil studies', ['oil-studies-07.jpg', 'oil-studies-08.jpg']) },
+          { title: 'Assignment 2: Eggs',
+            text: 'Introducing a limited color palette with value… and… eggs! (Self-designed still life setup.)',
+            images: L(FA + '6 oil studies', ['oil-studies-03.jpg', 'oil-studies-04.jpg']) },
+          { title: '',
+            text: 'Open grisaille painting of a constructed paper sculpture. Layers of glaze.',
+            images: L(FA + '6 oil studies', ['oil-studies-09.jpg']) },
+          { title: 'Assignment 3: Master Copy and Introducing Color',
+            text: 'Master copy of Two Pears (1990) by Euan Uglow.',
+            images: L(FA + '6 oil studies', ['oil-studies-05.jpg', 'oil-studies-06.jpg']) },
+          { title: 'Assignment 3.5: Response Painting',
+            text: 'Portrait of a paper sculpture of Mr. Elf (my recurring childhood character).',
+            images: L(FA + '6 oil studies', ['oil-studies-01.jpg', 'oil-studies-02.jpg']) },
+          { title: 'Assignment 4: Independent Final Project',
+            text: 'See Squeeze / Stretch.', images: [] }
+        ] },
 
       // 7
       { title: 'Charcoal', meta: 'Charcoal on paper, year',
@@ -521,7 +579,7 @@
       // 12  (.mp4 files play as videos in the gallery)
       { title: 'Studies', meta: 'Medium, year',
         cover: FA + '12 studies/studies-01.jpg',
-        images: L(FA + '12 studies', ['studies-01.jpg', 'studies-02.jpg', 'studies-03.jpg', 'studies-04.jpg', 'studies-05.jpg', 'studies-06.mp4', 'studies-07.jpg']), text: '' }
+        images: L(FA + '12 studies', ['studies-01.jpg', 'studies-02.jpg', 'studies-03.jpg', 'studies-04.jpg', 'studies-06.mp4', 'studies-07.jpg']), text: '' }
     ],
 
     /* ---------- DESIGN (folders 1–10, then posters) ---------- */
@@ -760,11 +818,29 @@
 
   // Fine art, design, ceramics, photography: tiles open a gallery popup
   var dlg = document.getElementById('lightbox');
+  function addTiles(box, list, i, it) {
+    var rows = box.classList.contains('rows');
+    list.forEach(function (p, j) {
+      var t = tile({ title: '', path: p, tint: tints[(i + j) % tints.length] });
+      var img = t.querySelector('img');
+      var name = p.split('/').pop();
+      if (it.sizes && it.sizes[name]) t.style.setProperty('--h', it.sizes[name]);
+      if (rows && img) {   // give each image room in proportion to its shape, so a row shares one height
+        var fit = function () { var r = (img.naturalWidth / img.naturalHeight) || 1; t.style.flex = r + ' 1 ' + Math.round(r * 260) + 'px'; };
+        if (img.complete && img.naturalWidth) fit(); else img.addEventListener('load', fit);
+      }
+      box.appendChild(t);
+    });
+  }
   function openSet(it, i) {
     document.getElementById('lb-title').textContent = it.title;
     document.getElementById('lb-meta').textContent = [it.meta, it.text].filter(Boolean).join('\n\n');
     var g = document.getElementById('lb-grid'); g.innerHTML = '';
-    g.classList.toggle('whole', !!it.whole);
+    g.className = 'grid';
+    if (it.whole) g.classList.add('whole');
+    if (it.layout === 'rows') g.classList.add('rows');   // left-to-right, row by row
+    if (it.sizes) g.classList.add('scaled');             // each image at its own real-life size
+    if (it.sections) g.classList.add('sectioned');       // headings and text between image sets
     var oldPdf = document.getElementById('lb-pdf'); if (oldPdf) oldPdf.remove();
     if (it.pdf) {   // projects with a pdf get a button that opens it in a new tab
       var a = document.createElement('a');
@@ -773,15 +849,28 @@
       a.textContent = 'View the full design deck (PDF) ↗';
       g.parentNode.insertBefore(a, g);
     }
-    (it.images || []).forEach(function (p, j) {
-      g.appendChild(tile({ title: '', path: p, tint: tints[(i + j) % tints.length] }));
-    });
+    if (it.sections) {
+      it.sections.forEach(function (s, k) {
+        var sec = document.createElement('div');
+        sec.className = 'lb-section';
+        if (s.title) { var h = document.createElement('h3'); h.textContent = s.title; sec.appendChild(h); }
+        if (s.text) { var tx = document.createElement('p'); tx.textContent = s.text; sec.appendChild(tx); }
+        var sub = document.createElement('div');
+        sub.className = 'grid rows';
+        sec.appendChild(sub);
+        g.appendChild(sec);
+        addTiles(sub, s.images || [], i + k, it);
+      });
+    } else {
+      addTiles(g, it.images || [], i, it);
+    }
     dlg.showModal();
     dlg.scrollTop = 0;
   }
   ['fine-art', 'design', 'ceramics', 'photo'].forEach(function (key) {
     var grid = document.getElementById('grid-' + key);
     SITE[key].forEach(function (it, i) {
+      if (it.sections && !it.images) it.images = [].concat.apply([], it.sections.map(function (s) { return s.images || []; }));
       var t = tile({ title: it.title, meta: it.meta, path: it.cover, tint: tints[i % tints.length] });
       t.addEventListener('click', function () { openSet(it, i); });
       grid.appendChild(t);
