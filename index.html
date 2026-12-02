@@ -68,6 +68,12 @@
   }
   .index .shape { width: .6em; height: .6em; }
   .index a:hover, .index a:focus-visible { color: var(--lemon); }
+  /* on hover each section word takes the colour of its own shape */
+  .index a:hover:has(.pink), .index a:focus-visible:has(.pink) { color: var(--pink); }
+  .index a:hover:has(.yellow), .index a:focus-visible:has(.yellow) { color: var(--yellow); }
+  .index a:hover:has(.sky), .index a:focus-visible:has(.sky) { color: var(--sky); }
+  .index a:hover:has(.red), .index a:focus-visible:has(.red) { color: var(--red); }
+  .index a:hover:has(.blue), .index a:focus-visible:has(.blue) { color: var(--blue); }
   .index a:hover .shape, .index a:focus-visible .shape { transform: rotate(18deg) scale(1.12); }
   .intro { max-width: 34ch; margin-top: 2.5rem; font-size: 1.35rem; line-height: 1.4; }
 
@@ -193,6 +199,7 @@
   .portrait { width: 100%; height: auto; background: #cfd3da; display: block; }   /* shown uncropped */
   /* Instagram / LinkedIn / VSCO buttons under the About photo */
   .socials { display: flex; gap: .8rem; margin-top: 1rem; }
+  .about-extra { margin-top: 1.6rem; }   /* studio photo under the social links */
   .soc-link {
     width: 48px; height: 48px; border: 2px solid var(--ink); border-radius: 50%;
     display: grid; place-items: center; color: var(--ink); transition: background .15s, color .15s, transform .15s;
@@ -353,7 +360,8 @@
       </div>
     </div>
     <h2 class="sub">Performances and workshops</h2>
-    <p class="lede">I work to build bridges between my local dance communities, and have previously collaborated with the nonprofit Boston City Lights, freestyler/performer/teacher <a href="https://bostonarts.org/artist/darnell-snoopy-brown/" target="_blank" rel="noopener">Darnell "Snoopy" Brown</a>, Krump dancer <a href="https://en.wikipedia.org/wiki/Russell_Ferguson" target="_blank" rel="noopener">Russell Ferguson</a>, House dance artist Sean Bjerke, as well as various Boston-area student organizations.</p>    <p class="lede">Past performances include but are not limited to: LDOC concert opener for CUPCAKKE (2024) & Dreamer Isioma (2025); Kapatid Philippine Society 2x performer for Greater Boston Kamayan; Wellesley Asian Dance Organization 3x independent act performer; Korean Student Association 4x performer and act leader; Slater International Culture Show 3x performer</p>
+    <p class="lede">I work to build bridges between my local dance communities, and have previously collaborated with the nonprofit Boston City Lights, freestyler/performer/teacher <a href="https://bostonarts.org/artist/darnell-snoopy-brown/" target="_blank" rel="noopener">Darnell "Snoopy" Brown</a>, Krump dancer <a href="https://en.wikipedia.org/wiki/Russell_Ferguson" target="_blank" rel="noopener">Russell Ferguson</a>, House dance artist <a href="https://www.seanbjerke.net/" target="_blank" rel="noopener">Sean Bjerke</a>, as well as various Boston-area student organizations.</p>
+    <p class="lede">Past performances include but are not limited to: LDOC concert opener for CUPCAKKE (2024) & Dreamer Isioma (2025); Kapatid Philippine Society 2x performer for Greater Boston Kamayan; Wellesley Asian Dance Organization 3x independent act performer; Korean Student Association 4x performer and act leader; Slater International Culture Show 3x performer</p>
     <div class="grid wide" id="grid-dance"></div>
   </section>
 
@@ -383,6 +391,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.5v5.5M12 15v5.5M3.5 12H9M15 12h5.5M6 6l3.9 3.9M14.1 14.1L18 18M18 6l-3.9 3.9M9.9 14.1L6 18" stroke="currentColor" stroke-width="1.4"/></svg>
           </a>
         </div>
+        <img class="portrait about-extra" src="images/fine art/1 down to my fingertips/process/process-01.jpg" alt="Quana working in the painting studio beside her Down To My Fingertips paintings" loading="lazy">
       </div>
       <div>
         <p>Hi! I'm Quana, an artist, educator, and museum professional with roots in climate activism.  </p>
