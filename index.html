@@ -126,6 +126,32 @@
   .episode h3 { font-size: 1.4rem; font-weight: 800; }
   .episode p { color: var(--muted); margin-bottom: 1rem; max-width: none; }
   audio { width: 100%; }
+  /* class presentation under the podcast */
+  .slides { max-width: 900px; margin-top: 1.8rem; }
+  .slides-label { font-weight: 700; color: var(--ink) !important; margin-bottom: .6rem !important; }
+  /* slideshow: round arrow buttons on the sides; the strip of slides also scrolls/swipes sideways */
+  .deck { position: relative; outline: none; }
+  .deck:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+  .deck-track {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+    scrollbar-width: none; background: var(--line);
+  }
+  .deck-track::-webkit-scrollbar { display: none; }
+  .deck-track img { flex: 0 0 100%; width: 100%; height: auto; display: block; scroll-snap-align: center; }
+  .deck-btn {
+    position: absolute; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border-radius: 50%;
+    border: 0; cursor: pointer; background: var(--ink); color: var(--paper); display: grid; place-items: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .25); transition: background .15s, color .15s, transform .15s, opacity .15s;
+  }
+  .deck-btn svg { width: 24px; height: 24px; }
+  .deck-btn:hover { background: var(--lemon); color: #141414; transform: translateY(-50%) scale(1.08); }
+  .deck-btn:disabled { opacity: .25; cursor: default; }
+  .deck-prev { left: 12px; } .deck-next { right: 12px; }
+  .deck-foot { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: .6rem; font-size: .95rem; color: var(--muted); }
+  .deck-count { font-weight: 800; font-stretch: 75%; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .deck-foot a { text-decoration: underline; text-underline-offset: 3px; }
+  .deck-foot a:hover { color: var(--accent); }
+  @media (max-width: 560px) { .deck-btn { width: 40px; height: 40px; } .deck-prev { left: 6px; } .deck-next { right: 6px; } }
 
   /* Podcast player: round ink play button, thick progress bar, lemon accents */
   .player { display: flex; align-items: center; gap: 1rem; margin-top: .6rem; }
@@ -329,7 +355,7 @@
 
     <h2 class="sub">Podcast</h2>
     <div class="episode">
-      <h3>Why did teachers leave during the COVID-19 pandemic?</h3>
+      <h3>COVID-19 as an Educational Uncertainty; Teacher Unions and the Burden of Black Woman Educators</h3>
       <p>Quana discusses the structural issues educators faced during the coronavirus lockdown with Mrs. Joy, a Black woman educator from Arkansas. Particular focus on: intersectionality and invisible labor, essential workers' rights and teacher unions, local politics during the pandemic, health/disability, and why educators are now leaving the field. Created for EDUC 238: Education in Uncertainty, taught by Dr. Orelia Johnathan from the Harvard Graduate School of Education. </p>
       <div class="player">
         <audio preload="metadata" src="images/podcast/podcast-01.mp3"></audio>
@@ -344,6 +370,19 @@
         </div>
         <button class="pl-skip" type="button" data-skip="15" aria-label="Forward 15 seconds">+15</button>
         <button class="pl-speed" type="button" aria-label="Playback speed">1×</button>
+      </div>
+      <!-- class presentation: slideshow with arrows (also swipe/scroll sideways, or use the arrow keys).
+           Slides are images in images/podcast/presentation (presentation-01.jpg … presentation-12.jpg) -->
+      <div class="slides">
+        <div class="deck" data-folder="images/podcast/presentation/presentation-" data-count="12" tabindex="0" aria-label="Presentation slides, use the arrows to move through them">
+          <div class="deck-track"></div>
+          <button class="deck-btn deck-prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="deck-btn deck-next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <div class="deck-foot">
+          <span class="deck-count">1 / 12</span>
+          <a href="https://docs.google.com/presentation/d/1j8cCdXlI0tp7SRaTCDnH82SNFtnGajRtGOhFdDDQlcE/edit?usp=sharing" target="_blank" rel="noopener">Open the original slides, with audio clips ↗</a>
+        </div>
       </div>
     </div>
   </section>
@@ -525,19 +564,7 @@
         },
         text: 'Independent final project for Oil Painting From Life with Professor Genevieve Cohn. I decided to turn in the direction of self portraits to expand on and explore my understanding of both oil paint as a medium as well as my perception of self. Observing myself through a makeshift stacked-mirror-easel setup, I experimented with abstracted, realistic, and obstructed takes on the traditional self portrait.\n\nAfter experimenting, I began a series that married my love for portraiture with a newfound interest in abstraction, color intentionality, and experimentation. I imagined squeezing and stretching my face to fill the varying dimensions of each canvas, portraying different elements of identity in each embodied canvas. Two of the paintings involved a limited 3 color palette: the warm and cool toned paints of a specific color, along with a contrasting accent color (e.g. Ultramarine Blue, Cerulean Blue, & Alizarin Crimson).' },
 
-      // 4
-      { title: 'From Life', meta: 'Oil on canvas, 2026',
-        cover: FA + '4 from life/from-life-01.jpg',
-        images: L(FA + '4 from life', ['from-life-01.jpg', 'from-life-02.jpg', 'from-life-03.jpg', 'from-life-04.jpg']), text: '' },
-
-      // 5
-      { title: 'Fanart!', meta: 'Procreate, digital illustration and fanart',
-        cover: FA + '5 fanart!/fanart-01.jpg',
-        images: L(FA + '5 fanart!', ['fanart-01.jpg', 'fanart-02.jpg', 'fanart-03.jpg', 'fanart-04.jpg', 'fanart-05.jpg', 'fanart-06.jpg', 'fanart-07.jpg', 'fanart-08.jpg', 'fanart-09.jpg', 'fanart-10.jpg', 'fanart-11.jpg', 'fanart-12.jpg', 'fanart-13.jpg', 'fanart-14.jpg', 'fanart-15.jpg', 'fanart-16.jpg', 'fanart-17.jpg', 'fanart-18.jpg', 'fanart-19.jpg', 'fanart-20.jpg'])
-          .concat(L(FA + '5 fanart!/easter egg', ['easter-egg-01.jpg', 'easter-egg-02.jpg', 'easter-egg-03.jpg'])),
-        text: 'For the artworks that are celebrity portraits, I do not claim rights to the references or likenesses, and am not using my works for commercial use. These paintings are displayed to show my familiarity with digital art and skill in illustration.' },
-
-      // 6
+      // 4th on the page (folder: 6 oil studies)
       { title: 'Oil Studies', meta: 'Oil Painting From Life · ARTS 218, Fall 2025',
         cover: FA + '6 oil studies/oil-studies-01.jpg',
         text: 'Coursework with Professor Genevieve Cohn.',
@@ -561,6 +588,18 @@
           { title: 'Assignment 4: Independent Final Project',
             text: 'See Squeeze / Stretch.', images: [] }
         ] },
+
+      // 5
+      { title: 'Fanart!', meta: 'Procreate, digital illustration and fanart',
+        cover: FA + '5 fanart!/fanart-01.jpg',
+        images: L(FA + '5 fanart!', ['fanart-01.jpg', 'fanart-02.jpg', 'fanart-03.jpg', 'fanart-04.jpg', 'fanart-05.jpg', 'fanart-06.jpg', 'fanart-07.jpg', 'fanart-08.jpg', 'fanart-09.jpg', 'fanart-10.jpg', 'fanart-11.jpg', 'fanart-12.jpg', 'fanart-13.jpg', 'fanart-14.jpg', 'fanart-15.jpg', 'fanart-16.jpg', 'fanart-17.jpg', 'fanart-18.jpg', 'fanart-19.jpg', 'fanart-20.jpg'])
+          .concat(L(FA + '5 fanart!/easter egg', ['easter-egg-01.jpg', 'easter-egg-02.jpg', 'easter-egg-03.jpg'])),
+        text: 'For the artworks that are celebrity portraits, I do not claim rights to the references or likenesses, and am not using my works for commercial use. These paintings are displayed to show my familiarity with digital art and skill in illustration.' },
+
+      // 6th on the page (folder: 4 from life)
+      { title: 'From Life', meta: 'Oil on canvas, 2026',
+        cover: FA + '4 from life/from-life-01.jpg',
+        images: L(FA + '4 from life', ['from-life-01.jpg', 'from-life-02.jpg', 'from-life-03.jpg', 'from-life-04.jpg']), text: '' },
 
       // 7
       { title: 'Charcoal', meta: 'Charcoal on paper, 2023-2024',
@@ -987,6 +1026,35 @@
     speed.addEventListener('click', function () {
       si = (si + 1) % speeds.length; a.playbackRate = speeds[si]; speed.textContent = speeds[si] + '×';
     });
+  });
+
+  // Slideshows: builds the slides from data-folder + data-count, arrows move one slide, the count follows scrolling
+  document.querySelectorAll('.deck').forEach(function (deck) {
+    var track = deck.querySelector('.deck-track'), n = +deck.dataset.count;
+    var prev = deck.querySelector('.deck-prev'), next = deck.querySelector('.deck-next');
+    var count = deck.parentNode.querySelector('.deck-count');
+    for (var i = 1; i <= n; i++) {
+      var im = document.createElement('img');
+      im.src = deck.dataset.folder + (i < 10 ? '0' : '') + i + '.jpg';
+      im.alt = 'Slide ' + i + ' of ' + n; im.loading = i === 1 ? 'eager' : 'lazy'; im.draggable = false;
+      track.appendChild(im);
+    }
+    function current() { return Math.round(track.scrollLeft / (track.clientWidth || 1)); }
+    function go(k) { k = Math.max(0, Math.min(n - 1, k)); track.scrollTo({ left: k * track.clientWidth }); }
+    function update() {
+      var k = current();
+      if (count) count.textContent = (k + 1) + ' / ' + n;
+      prev.disabled = k <= 0; next.disabled = k >= n - 1;
+    }
+    prev.addEventListener('click', function () { go(current() - 1); });
+    next.addEventListener('click', function () { go(current() + 1); });
+    deck.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(current() - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(current() + 1); }
+    });
+    track.addEventListener('scroll', function () { window.requestAnimationFrame(update); });
+    window.addEventListener('resize', update);
+    update();
   });
 
   // Dance featured performance video
