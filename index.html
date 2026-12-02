@@ -273,6 +273,10 @@
   dialog .grid.sectioned > .lb-section { margin: 0 0 2.4rem; }
   dialog .lb-section h3 { font-size: 1.3rem; font-weight: 800; line-height: 1.2; }
   dialog .lb-section p { color: var(--muted); margin: .2rem 0 .9rem; }
+  /* after: – text below the images (e.g. the Bridge of Counterstories poem) */
+  dialog .lb-after { margin-top: 2.2rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
+  dialog .poem h3 { font-size: 1.3rem; font-weight: 800; line-height: 1.25; margin-bottom: 1.2rem; }
+  dialog .poem p { margin-bottom: 1.2rem; line-height: 1.7; max-width: 75ch; }
 
   footer {
     display: flex; flex-wrap: wrap; gap: 1.4rem; justify-content: space-between;
@@ -645,9 +649,19 @@
       // 1
       { title: 'Bridge of Counterstories', meta: 'EDUC336: Theorizing Race in Educational Inquiry, 2025',
         cover: DP + '1 bridge of counterstories/bridge-of-counterstories-01.png',
-        images: L(DP + '1 bridge of counterstories', ['bridge-of-counterstories-01.png', 'bridge-of-counterstories-02.jpg', 'bridge-of-counterstories-03.jpg']), text: '' },
-        text: 'Interactive theory exhibition final project for EDUC338: Theorizing Race in Educational Inquiry. This project asks: how do real and imposed (physical and non-physical) borders alter a student’s definition of belonging in educational spaces? How can we create meaningful and systemic change? This topic was particularly significant to our cohort of primarily students of color, many LGBTQ+ identifying, at a Historically Women's College.' },
-        text: 'Visitors to the exhibition (students and faculty alike!) were invited to share an anecdote about a time when their community, peers, or mentors helped them feel empowered in educational spaces. From a former elementary school teacher who realized how regular one-on-ones with students transformed their relationships, to young adults discovering slam poetry and cultural activism groups, to students finding belonging in our EDUC336 cohort itself, these shared moments built a bridge towards collective liberation. Co-created with Monica Colchado and Ellie Sandholm. My primary responsibilities included: developing theories of  racial justice in education, connecting our theoretical frameworks to a functioning interactive model, drafting iterative prototypes, and building and designing the final product.' },
+        images: L(DP + '1 bridge of counterstories', ['bridge-of-counterstories-01.png', 'bridge-of-counterstories-02.jpg', 'bridge-of-counterstories-03.jpg']),
+        text: 'Interactive theory exhibition final project for EDUC338: Theorizing Race in Educational Inquiry. This project asks: how do real and imposed (physical and non-physical) borders alter a student’s definition of belonging in educational spaces? How can we create meaningful and systemic change?\n\nVisitors to the exhibition (students and faculty alike!) were invited to share an anecdote about a time when their community, peers, or mentors helped them feel empowered in educational spaces. From a former elementary school teacher who realized how regular one-on-ones with students transformed their relationships, to young adults discovering slam poetry and cultural activism groups, to students finding belonging in our EDUC336 cohort itself, these shared moments built a bridge towards collective liberation. Co-created with Monica Colchado and Ellie Sandholm. My primary responsibilities included: developing theories of  racial justice in education, connecting our theoretical frameworks to a functioning interactive model, drafting iterative prototypes, and building and designing the final product.',
+        after: '<div class="poem"><h3>Bridge of Counterstories: Acknowledging and Dismantling Borders</h3>' +
+               '<p>The school was never built with us in mind<br>Its walls echo a master tale that tells us <em>work hard, do well, and you will rise</em><br>Yet the river below whispers the truth<br>Meritocracy pulls like a current, tugging at brown hands, Black dreams, and quieted voices into waters that say our struggle is our fault</p>' +
+               '<p>On one side, we stand<br>Holding stories we were told not to name<br>Lessons learned in silence,<br>And histories hidden beneath report cards that praised our compliance but never saw our brilliance</p>' +
+               '<p>Learning here never meant belonging<br>Learning here never meant succeeding<br>Learning here meant <em>surviving</em>, surviving an institution not crafted with our experiences, languages, or ways of knowing in the blueprint</p>' +
+               '<p>But we speak anyways and gather anyways<br>And someone finally calls a story by its name, naming racism as endemic, not an accident, not a glitch<br>We acknowledge that it lives and breathes within our society</p>' +
+               '<p>Yet suddenly the air shifts<br>Because a story told is a story heard, and a story heard becomes a plank laid down over the river that tried to drown us.<br>This is the power of counterstory<br>We place each story into the bridge, not to erase the waters below but to give each other footing where none has existed before</p>' +
+               '<p>Our experiences become boards<br>Our boards are weathered, real, and uneven<br>Yet they are strong enough to carry the next person across<br>Strong enough to remind them that the barriers were built long before us<br>Awareness is not defeat and naming is not surrendering</p>' +
+               '<p>We walk this bridge together,<br>knowing that sometimes the powerful listen only when our truths echo their convenience<br>Still, we speak<br>We build<br>And we offer our stories as a compass and anchor to those who are searching for themselves in a place that rarely reflects them back</p>' +
+               '<p>Maybe in hearing one another<br>In holding space for an undiluted truth<br>We find direction, language, and each other<br>Every story placed becomes a path, every voice offered becomes a plank, and every shared truth becomes a bridge for someone who thought they had to swim alone</p>' +
+               '</div>' },
+
       // 2
       { title: 'Up With The Wind', meta: "Illustrated children's book · Children's Literature, 2024",
         cover: DP + '2 up with the wind/up-with-the-wind-01.jpg', images: L(DP + '2 up with the wind', ['up-with-the-wind-01.jpg']),
@@ -966,6 +980,12 @@
       });
     } else {
       addTiles(g, it.images || [], i, it);
+    }
+    var oldAfter = document.getElementById('lb-after'); if (oldAfter) oldAfter.remove();
+    if (it.after) {   // after: text shown below the images (e.g. a poem)
+      var af = document.createElement('div');
+      af.id = 'lb-after'; af.className = 'lb-after'; af.innerHTML = it.after;
+      g.parentNode.appendChild(af);
     }
     dlg.showModal();
     dlg.scrollTop = 0;
