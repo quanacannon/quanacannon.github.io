@@ -80,7 +80,7 @@
   h2.sub { font-weight: 800; font-size: 1.6rem; margin: 3.2rem 0 .3rem; }
   .lede { max-width: none; color: var(--muted); margin-bottom: 1.8rem; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2.2rem 1.6rem; }
-  .grid.wide { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .grid.wide { grid-template-columns: repeat(auto-fill, minmax(min(460px, 100%), 1fr)); }   /* video grids: 2 per row on computers, 1 on phones */
   .work { display: block; text-align: left; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; width: 100%; }
   div.work { cursor: default; }
 
@@ -91,8 +91,10 @@
   }
   .thumb.land { aspect-ratio: 16 / 10; }
   .thumb.vid { aspect-ratio: 16 / 9; overflow: hidden; }
-  .thumb.vid video { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
-  .thumb.vid img, .thumb.vid iframe { width: 100%; height: 100%; object-fit: cover; display: block; border: 0; }
+  /* players are pinned to fill their 16:9 box exactly, so nothing gets cut off in any browser */
+  .thumb.vid video, .thumb.vid iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; border: 0; }
+  .thumb.vid video { object-fit: contain; background: #000; }
+  .thumb.vid img { width: 100%; height: 100%; object-fit: cover; display: block; border: 0; }
   .thumb.vid::after {
     content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-35%, -50%);
     border-left: 24px solid var(--ink); border-top: 15px solid transparent; border-bottom: 15px solid transparent;
@@ -616,7 +618,7 @@
         text: 'Instructed by Janie Howland. My first class in the Theatre Department!\nGained expertise in: the comprehensive scenic design process, from ideation to delivery; drafting floor plans; creating miniature iterative prototypes; lighting design; script interpretation; creative collaborative problem-solving; and the implicit connotations of color, shape, and sensory elements.' },
 
       // 5
-      { title: 'Siapo Barkcloth', meta: 'The Field Museum of Chicago and Fa asamoa Arts, 2025',
+      { title: 'Siapo Barkcloth', meta: 'The Field Museum of Chicago and Fa’asamoa Arts, 2025',
         cover: DP + '5 siapo barkcloth/siapo-barkcloth-01.jpg',
         images: L(DP + '5 siapo barkcloth', ['siapo-barkcloth-01.jpg', 'siapo-barkcloth-02.jpg', 'siapo-barkcloth-03.jpg']), text: '' },
 
@@ -684,10 +686,18 @@
 
     /* ---------- PHOTOGRAPHY (click a cover to open its set) ---------- */
     'photo': [
-      { title: "Wellesley Freestyle Photoshoot", meta: "Spring 2025 · directing, photography, Photoshop editing",
-        cover: PH + 'freestyle spring 25/freestyle-spring-25-01.jpg',
-        images: L(PH + 'freestyle spring 25', ['freestyle-spring-25-01.jpg', 'freestyle-spring-25-02.jpg', 'freestyle-spring-25-03.jpg', 'freestyle-spring-25-04.jpg', 'freestyle-spring-25-05.jpg', 'freestyle-spring-25-06.jpg', 'freestyle-spring-25-07.jpg', 'freestyle-spring-25-08.jpg', 'freestyle-spring-25-09.jpg', 'freestyle-spring-25-10.jpg', 'freestyle-spring-25-11.jpg', 'freestyle-spring-25-12.jpg', 'freestyle-spring-25-13.jpg']),
-        text: "Samples from Wellesley Freestyle's Spring '25 photoshoot. For this set, I contributed to directing, photography, and Photoshop editing." },
+      { title: 'ASRI Merch', meta: 'Product photography',
+        cover: PH + 'ASRI merch/asri-merch-01.jpg',
+        images: L(PH + 'ASRI merch', ['asri-merch-01.jpg', 'asri-merch-02.jpg', 'asri-merch-03.jpg', 'asri-merch-04.jpg', 'asri-merch-05.jpg', 'asri-merch-06.jpg', 'asri-merch-07.jpg', 'asri-merch-08.jpg', 'asri-merch-09.jpg']),
+        text: '' },
+      { title: 'HAM WEEK', meta: '2024',
+        cover: PH + 'ham week/ham-week-01.jpg', layout: 'rows',
+        images: L(PH + 'ham week', ['ham-week-01.jpg', 'ham-week-02.jpg', 'ham-week-03.jpg', 'ham-week-04.jpg', 'ham-week-05.jpg', 'ham-week-06.jpg', 'ham-week-07.jpg', 'ham-week-08.jpg', 'ham-week-09.jpg', 'ham-week-10.jpg', 'ham-week-11.jpg', 'ham-week-12.jpg']),
+        text: 'Artist statement\n\nThis body of work centers the chaotic, laborious week of long practices leading up to my dance group’s major spring showcase. In reference to the slang expression, “going ham”, this preparation period is informally referred to as Ham Week by members of Wellesley Freestyle. As Vice President of this organization, I was constantly engaged in student communication, show planning, and other similar behind-the-scenes technicalities. In this series, I explored the relationships between body, space, and movement through documentary-style photography, seeking to capture the complex emotions specific to this time, place, and team of students.\n\nAs a performer myself, I primarily captured periods of downtime and transition. By photographing these intimate moments, I hope to reveal the unseen realities of Ham Week and the lives of student dancers, while also creating a record of the people and spaces I care deeply for.' },
+      { title: 'Campus Glow', meta: 'Photography',
+        cover: PH + 'campus glow/campus-glow-01.jpg', layout: 'rows',
+        images: L(PH + 'campus glow', ['campus-glow-01.jpg', 'campus-glow-02.jpg', 'campus-glow-03.jpg', 'campus-glow-04.jpg', 'campus-glow-05.jpg', 'campus-glow-06.jpg', 'campus-glow-07.jpg', 'campus-glow-08.jpg']),
+        text: '' },
       { title: 'Graduation Portraits', meta: 'For my sister',
         cover: PH + 'graduation/graduation-01.jpg',
         images: L(PH + 'graduation', ['graduation-01.jpg', 'graduation-02.jpg', 'graduation-03.jpg', 'graduation-04.jpg', 'graduation-05.jpg', 'graduation-06.jpg', 'graduation-07.jpg', 'graduation-08.jpg', 'graduation-09.jpg', 'graduation-10.jpg', 'graduation-11.jpg', 'graduation-12.jpg', 'graduation-13.jpg', 'graduation-14.jpg', 'graduation-15.jpg']),
@@ -695,10 +705,10 @@
       { title: 'Home', meta: 'Personal photography',
         cover: PH + 'home/home-01.jpg',
         images: L(PH + 'home', ['home-01.jpg', 'home-02.jpg']), text: '' },
-      { title: 'ASRI Merch', meta: 'Product photography',
-        cover: PH + 'ASRI merch/asri-merch-01.jpg',
-        images: L(PH + 'ASRI merch', ['asri-merch-01.jpg', 'asri-merch-02.jpg', 'asri-merch-03.jpg', 'asri-merch-04.jpg', 'asri-merch-05.jpg', 'asri-merch-06.jpg', 'asri-merch-07.jpg', 'asri-merch-08.jpg', 'asri-merch-09.jpg']),
-        text: '' }
+      { title: "Wellesley Freestyle Photoshoot", meta: "Spring 2025 · directing, photography, Photoshop editing",
+        cover: PH + 'freestyle spring 25/freestyle-spring-25-01.jpg',
+        images: L(PH + 'freestyle spring 25', ['freestyle-spring-25-01.jpg', 'freestyle-spring-25-02.jpg', 'freestyle-spring-25-03.jpg', 'freestyle-spring-25-04.jpg', 'freestyle-spring-25-05.jpg', 'freestyle-spring-25-06.jpg', 'freestyle-spring-25-07.jpg', 'freestyle-spring-25-08.jpg', 'freestyle-spring-25-09.jpg', 'freestyle-spring-25-10.jpg', 'freestyle-spring-25-11.jpg', 'freestyle-spring-25-12.jpg', 'freestyle-spring-25-13.jpg']),
+        text: "Samples from Wellesley Freestyle's Spring '25 photoshoot. For this set, I contributed to directing, photography, and Photoshop editing." }
     ],
 
     /* ---------- MOVING IMAGE ---------- */
@@ -706,10 +716,12 @@
       { title: 'WKSA 2025 Annual Culture Show: Opening Video',
         meta: 'Wellesley Korean Student Association, 2025. Edited the opening video after researching the editing style of The Bachelor participant introductions (font, comedic timing, transitions).',
         thumb: '', embed: 'https://drive.google.com/file/d/1DIac308nrkLKZWhhuIfpiF03QSVhadN_/preview' },
+      { title: 'ASRI Visitor Interview: Kristy',
+        meta: 'Alam Sehat Lestari, 2026',
+        thumb: '', embed: 'https://www.youtube.com/embed/K9reBeZCdhs' },
       { title: 'XPRIZE Rainforest 2024: Welcome to the Jungle',
         meta: 'Promotional video draft for a finalist team in XPRIZE Rainforest, a biotechnology for conservation competition.',
-        thumb: '', embed: 'https://drive.google.com/file/d/1PGbEqhf7O0VkYKEJBg6m-vAmB0Yq3iKY/preview' },
-      { title: 'Upload in progress!', meta: '2026, Alam Sehat Lestari Youtube Video', thumb: '' }
+        thumb: '', embed: 'https://drive.google.com/file/d/1PGbEqhf7O0VkYKEJBg6m-vAmB0Yq3iKY/preview' }
     ],
 
     /* ---------- DANCE VIDEOS (embed: a YouTube embed link; file: a video in images/dance/videos) ---------- */
