@@ -277,6 +277,52 @@
   dialog .lb-after { margin-top: 2.2rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
   dialog .poem h3 { font-size: 1.3rem; font-weight: 800; line-height: 1.25; margin-bottom: 1.2rem; }
   dialog .poem p { margin-bottom: 1.2rem; line-height: 1.7; max-width: 75ch; }
+  /* clicking an image in a project popup opens it large in the viewer below */
+  dialog .work img.thumb, .entry .body .pics img { cursor: zoom-in; }
+
+  /* Full-screen image viewer */
+  dialog#viewer {
+    width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0;
+    background: rgba(12, 12, 12, .95); color: #fff; overflow: hidden;
+  }
+  dialog#viewer[open] { display: grid; place-items: center; }
+  dialog#viewer::backdrop { background: rgba(0, 0, 0, .6); }
+  .vw-img { max-width: calc(100vw - 150px); max-height: calc(100vh - 110px); width: auto; height: auto; object-fit: contain; display: block; box-shadow: 0 6px 40px rgba(0, 0, 0, .5); }
+  .vw-close {
+    position: absolute; top: 18px; right: 18px; width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff;
+    background: none; color: #fff; display: grid; place-items: center; cursor: pointer; transition: background .15s, color .15s;
+  }
+  .vw-close svg { width: 22px; height: 22px; }
+  .vw-close:hover { background: #fff; color: #141414; }
+  dialog#viewer .deck-btn { background: #fff; color: #141414; }
+  dialog#viewer .deck-btn:hover { background: var(--lemon); }
+  dialog#viewer .deck-prev { left: 20px; } dialog#viewer .deck-next { right: 20px; }
+  .vw-count { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; font-weight: 800; font-stretch: 75%; font-variant-numeric: tabular-nums; opacity: .8; }
+  @media (max-width: 640px) { .vw-img { max-width: 100vw; max-height: calc(100vh - 140px); } dialog#viewer .deck-prev { left: 8px; } dialog#viewer .deck-next { right: 8px; } }
+
+  /* Contact page */
+  .contact-form { display: grid; gap: 1.1rem; max-width: 680px; margin-top: .4rem; }
+  .contact-form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+  @media (max-width: 640px) { .contact-form .row { grid-template-columns: 1fr; } }
+  .contact-form label { display: grid; gap: .35rem; font-weight: 800; font-stretch: 75%; font-size: 1.05rem; }
+  .contact-form input, .contact-form select, .contact-form textarea {
+    font: inherit; font-weight: 400; font-stretch: 100%; color: var(--ink); background: var(--paper);
+    border: 2px solid var(--ink); padding: .7rem .85rem; width: 100%; border-radius: 0;
+  }
+  .contact-form textarea { min-height: 190px; resize: vertical; }
+  .contact-form input:focus, .contact-form select:focus, .contact-form textarea:focus { outline: 3px solid var(--lemon); outline-offset: 0; }
+  .contact-form .hp { position: absolute; left: -9999px; }   /* hidden spam trap */
+  .contact-send {
+    justify-self: start; font: inherit; font-weight: 800; padding: .8rem 1.8rem; border: 2px solid var(--ink);
+    background: var(--ink); color: var(--paper); cursor: pointer; transition: background .15s, color .15s;
+  }
+  .contact-send:hover { background: var(--lemon); color: #141414; border-color: var(--lemon); }
+  .contact-send:disabled { opacity: .5; cursor: default; }
+  .form-status { min-height: 1.6em; font-weight: 700; }
+  .form-status.ok { color: #2f7d32; } .form-status.err { color: #c0392b; }
+  .contact-alt { color: var(--muted); margin-top: 1.6rem; }
+  .contact-alt a { text-decoration: underline; text-underline-offset: 3px; }
+  .contact-alt a:hover { color: var(--accent); }
 
   footer {
     display: flex; flex-wrap: wrap; gap: 1.4rem; justify-content: space-between;
@@ -299,7 +345,7 @@
   <nav class="top-links" aria-label="Main">
     <a class="hide-sm" href="#home">Work</a>
     <a href="#about">About</a>
-    <a href="mailto:qc102@wellesley.edu">Contact</a>
+    <a href="#contact">Contact</a>
   </nav>
 </header>
 
@@ -417,6 +463,32 @@
   <!-- DETAIL (filled by script) -->
   <section class="view detail" id="detail" aria-label="Project detail"></section>
 
+  <!-- CONTACT: the form sends each inquiry to the email in data-to (through formsubmit.co, a free form service) -->
+  <section class="view" id="contact" aria-label="Contact">
+    <h1>Contact</h1>
+    <p class="lede">For commissions, collaborations, teaching, or just to say hi, send me a note below and I'll get back to you.</p>
+    <form class="contact-form" id="contact-form" data-to="qc102@wellesley.edu" novalidate>
+      <div class="row">
+        <label>Name<input type="text" name="name" autocomplete="name" required></label>
+        <label>Email<input type="email" name="email" autocomplete="email" required></label>
+      </div>
+      <label>What is this about?
+        <select name="topic">
+          <option>Commission</option>
+          <option>Collaboration</option>
+          <option>Teaching or workshops</option>
+          <option>Exhibition or press</option>
+          <option selected>General inquiry</option>
+        </select>
+      </label>
+      <label>Message<textarea name="message" required></textarea></label>
+      <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="contact-send" type="submit">Send message</button>
+      <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+    </form>
+    <p class="contact-alt">Prefer email? Write to me directly at <a href="mailto:qc102@wellesley.edu">qc102@wellesley.edu</a>.</p>
+  </section>
+
   <!-- ABOUT -->
   <section class="view" id="about" aria-label="About">
     <h1>About</h1>
@@ -476,6 +548,15 @@
     <a href="https://www.linkedin.com/in/quanacannon" rel="noopener">LinkedIn</a>
   </span>
 </footer>
+
+<!-- Full-screen viewer: opens when an image inside a project is clicked -->
+<dialog id="viewer" aria-label="Enlarged image">
+  <img class="vw-img" id="vw-img" alt="">
+  <button class="vw-close" type="button" id="vw-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+  <button class="deck-btn deck-prev" type="button" id="vw-prev" aria-label="Previous image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="deck-btn deck-next" type="button" id="vw-next" aria-label="Next image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="vw-count" id="vw-count"></div>
+</dialog>
 
 <dialog id="lightbox" aria-labelledby="lb-title">
   <div class="bar"><h2 id="lb-title">Series</h2><button class="close" type="button" id="lb-close">Close</button></div>
@@ -946,9 +1027,42 @@
         var fit = function () { var r = (img.naturalWidth / img.naturalHeight) || 1; t.style.flex = r + ' 1 ' + (line ? '0px' : Math.round(r * 260) + 'px'); };
         if (img.complete && img.naturalWidth) fit(); else img.addEventListener('load', fit);
       }
+      if (img && p && !isVideo(p)) {   // click an image to see it large; arrows move through the whole project
+        t.addEventListener('click', function () {
+          var all = (it.images || list).filter(function (q) { return q && !isVideo(q) && !/\/$/.test(q); });
+          openViewer(all, Math.max(0, all.indexOf(p)), it.title);
+        });
+      }
       box.appendChild(t);
     });
   }
+
+  // Full-screen image viewer
+  var viewer = document.getElementById('viewer'), vwImg = document.getElementById('vw-img'),
+      vwPrev = document.getElementById('vw-prev'), vwNext = document.getElementById('vw-next'),
+      vwCount = document.getElementById('vw-count'), vwList = [], vwAt = 0, vwTitle = '';
+  function showViewer() {
+    vwImg.src = vwList[vwAt];
+    vwImg.alt = (vwTitle ? vwTitle + ', ' : '') + 'image ' + (vwAt + 1) + ' of ' + vwList.length;
+    vwCount.textContent = vwList.length > 1 ? (vwAt + 1) + ' / ' + vwList.length : '';
+    vwPrev.hidden = vwNext.hidden = vwList.length < 2;
+    vwPrev.disabled = vwAt <= 0; vwNext.disabled = vwAt >= vwList.length - 1;
+  }
+  function openViewer(list, at, title) {
+    if (!list.length) return;
+    vwList = list; vwAt = at; vwTitle = title || '';
+    showViewer();
+    if (!viewer.open) viewer.showModal();
+  }
+  function stepViewer(d) { var k = vwAt + d; if (k >= 0 && k < vwList.length) { vwAt = k; showViewer(); } }
+  vwPrev.addEventListener('click', function (e) { e.stopPropagation(); stepViewer(-1); });
+  vwNext.addEventListener('click', function (e) { e.stopPropagation(); stepViewer(1); });
+  document.getElementById('vw-close').addEventListener('click', function () { viewer.close(); });
+  viewer.addEventListener('click', function (e) { if (e.target === viewer) viewer.close(); });   // click the dark area to close
+  viewer.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); stepViewer(-1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); stepViewer(1); }
+  });
   function openSet(it, i) {
     document.getElementById('lb-title').textContent = it.title;
     document.getElementById('lb-meta').textContent = [it.meta, it.text].filter(Boolean).join('\n\n');
@@ -1096,7 +1210,45 @@
       '<span><span class="t">' + esc(p.title) + '</span><span class="m">' + esc(p.meta) + '</span></span></summary>' +
       '<div class="body">' + (p.body || '<p>Paste the full piece here.</p>') + '</div>';
     box.appendChild(d);
+    // pictures inside a writing piece also open in the viewer
+    var pics = [].slice.call(d.querySelectorAll('.body .pics img'));
+    var srcs = pics.map(function (im) { return im.getAttribute('src'); });
+    pics.forEach(function (im, k) { im.addEventListener('click', function () { openViewer(srcs, k, p.title); }); });
   });
+
+  // Contact form: sends the inquiry in the background, then shows a thank-you without leaving the page
+  (function () {
+    var form = document.getElementById('contact-form');
+    if (!form) return;
+    var status = document.getElementById('form-status'), send = form.querySelector('.contact-send');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (form._honey.value) return;   // filled in only by spam bots
+      if (!form.name.value.trim() || !/^\S+@\S+\.\S+$/.test(form.email.value) || !form.message.value.trim()) {
+        status.className = 'form-status err';
+        status.textContent = 'Please add your name, a valid email, and a message.';
+        return;
+      }
+      send.disabled = true; status.className = 'form-status'; status.textContent = 'Sending…';
+      fetch('https://formsubmit.co/ajax/' + form.dataset.to, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          name: form.name.value, email: form.email.value, topic: form.topic.value, message: form.message.value,
+          _subject: 'Portfolio inquiry: ' + form.topic.value + ' from ' + form.name.value,
+          _replyto: form.email.value, _template: 'table'
+        })
+      }).then(function (r) { return r.json(); }).then(function (res) {
+        if (String(res.success) !== 'true') throw new Error(res.message || 'failed');
+        form.reset();
+        status.className = 'form-status ok';
+        status.textContent = 'Thank you! Your message was sent, and I will get back to you soon.';
+      }).catch(function () {
+        status.className = 'form-status err';
+        status.textContent = 'Sorry, that did not go through. Please email me directly at ' + form.dataset.to + '.';
+      }).then(function () { send.disabled = false; });
+    });
+  })();
 
   // Detail page (ceramics)
   function renderDetail(sec, n) {
